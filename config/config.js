@@ -17,7 +17,7 @@ const jitsiJwtSecret = process.env.JITSI_JWT_SECRET
 if (env === 'production' && !jitsiJwtSecret) {
   throw new Error('JITSI_JWT_SECRET must be set in production')
 }
-const jitsiBaseUrl = process.env.JITSI_BASE_URL || 'http://localhost:8000'
+const jitsiBaseUrl = process.env.JITSI_BASE_URL || 'https://localhost:8000'
 if (!/^https?:\/\/[^/]+\/?$/i.test(jitsiBaseUrl)) {
   throw new Error('JITSI_BASE_URL must be an HTTP(S) origin without a path')
 }

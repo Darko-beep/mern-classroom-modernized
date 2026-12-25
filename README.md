@@ -19,7 +19,7 @@ A classroom application for educators to create, edit, and publish courses with 
 
 ## Docker Compose
 
-Run `docker compose up --build` to start the application, MongoDB, and the self-hosted Jitsi Meet services. The client is available on port 5173, the API on port 3000, and Jitsi on port 8000. MongoDB, uploaded lesson videos, and Jitsi configuration persist in named Docker volumes. Local Compose defaults (including Jitsi service passwords and JWT secrets) are for development only; replace them before exposing the stack to other users.
+Run `docker compose up --build` to start the application, MongoDB, and the self-hosted Jitsi Meet services. The client is available on port 5173, the API on port 3000, and Jitsi on HTTPS port 8000. Open <https://localhost:8000> once and accept the Jitsi-generated self-signed certificate for local development; the embedded Jitsi IFrame API requires HTTPS. MongoDB, uploaded lesson videos, and Jitsi configuration persist in named Docker volumes. Local Compose defaults (including Jitsi service passwords and JWT secrets) are for development only; replace them before exposing the stack to other users and configure a trusted HTTPS certificate.
 
 ## Build and tests
 
