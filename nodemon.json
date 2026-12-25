@@ -1,0 +1,10 @@
+{
+    "verbose": false,
+    "watch": [
+      "./server",
+      "./shared",
+      "./config"
+    ],
+    "ext": "js,ts",
+    "exec": "babel-node --extensions .js,.ts server/server.js"
+}

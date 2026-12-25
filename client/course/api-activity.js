@@ -1,0 +1,46 @@
+const request = async (url, credentials, options = {}) => {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      Accept: 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      Authorization: `Bearer ${credentials.t}`,
+      ...options.headers
+    }
+  })
+  return response.json()
+}
+
+export const listActivities = (courseId, credentials, signal) => request(
+  `/api/courses/${courseId}/activities`,
+  credentials,
+  { signal }
+)
+
+export const createActivity = (courseId, credentials, activity) => request(
+  `/api/courses/${courseId}/activities`,
+  credentials,
+  { method: 'POST', body: JSON.stringify(activity) }
+)
+
+export const readSubmission = (activityId, credentials) => request(
+  `/api/activities/${activityId}/submission`,
+  credentials
+)
+
+export const submitActivity = (activityId, credentials, answers) => request(
+  `/api/activities/${activityId}/submission`,
+  credentials,
+  { method: 'PUT', body: JSON.stringify({ answers }) }
+)
+
+export const listSubmissions = (activityId, credentials) => request(
+  `/api/activities/${activityId}/submissions`,
+  credentials
+)
+
+export const gradeSubmission = (activityId, submissionId, credentials, grade) => request(
+  `/api/activities/${activityId}/submissions/${submissionId}/grade`,
+  credentials,
+  { method: 'PUT', body: JSON.stringify(grade) }
+)

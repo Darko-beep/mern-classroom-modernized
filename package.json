@@ -1,0 +1,78 @@
+{
+  "name": "mern-classroom",
+  "version": "2.0.0",
+  "description": "A MERN stack based online classroom application",
+  "author": "Shama Hoque",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "express",
+    "mongodb",
+    "node",
+    "mern"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shamahoque/mern-classroom.git"
+  },
+  "homepage": "https://github.com/shamahoque/mern-classroom",
+  "main": "./dist/server/server.js",
+  "scripts": {
+    "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "nodemon",
+    "dev:client": "vite --host 0.0.0.0",
+    "development": "npm run dev",
+    "build:client": "vite build",
+    "build:server": "babel server --out-dir dist/server --extensions .js,.ts --ignore \"**/*.test.js\" && babel config --out-dir dist/config --extensions .js,.ts && babel shared --out-dir dist/shared --extensions .js,.ts",
+    "build": "yarn build:client && yarn build:server",
+    "start": "node ./dist/server/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18",
+    "npm": ">=9"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.26.4",
+    "@babel/node": "^7.26.0",
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-typescript": "^7.26.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "^12.1.5",
+    "@testing-library/user-event": "^14.5.2",
+    "concurrently": "^9.1.2",
+    "jsdom": "^25.0.1",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^5.4.14",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@material-ui/core": "^4.12.4",
+    "@material-ui/icons": "^4.11.3",
+    "bcryptjs": "^3.0.2",
+    "compression": "1.7.4",
+    "cookie-parser": "^1.4.7",
+    "cors": "2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-jwt": "^8.5.1",
+    "express-rate-limit": "^7.5.0",
+    "formidable": "1.2.2",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "lodash": "^4.17.21",
+    "mongoose": "^6.13.8",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "react-router": "^5.3.4",
+    "react-router-dom": "^5.3.4",
+    "zod": "^3.24.2"
+  }
+}
