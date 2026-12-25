@@ -2,6 +2,7 @@ import React, {useState} from 'react'
 import PropTypes from 'prop-types'
 import Button from '@material-ui/core/Button'
 import TextField from '@material-ui/core/TextField'
+import Typography from '@material-ui/core/Typography'
 import MenuItem from '@material-ui/core/MenuItem'
 import Dialog from '@material-ui/core/Dialog'
 import DialogActions from '@material-ui/core/DialogActions'
@@ -9,7 +10,7 @@ import DialogContent from '@material-ui/core/DialogContent'
 import DialogTitle from '@material-ui/core/DialogTitle'
 import Add from '@material-ui/icons/AddBox'
 import {makeStyles} from '@material-ui/core/styles'
-import {newLesson} from './api-course'
+import {newLesson, uploadLessonVideo} from './api-course'
 import auth from './../auth/auth-helper'
 
 const useStyles = makeStyles(theme => ({
@@ -25,13 +26,16 @@ export default function NewLesson(props) {
     title: '',
     content: '',
     resource_url: '',
-    resource_type: 'link'
+    resource_type: 'link',
+    videoFile: null,
+    uploading: false,
+    error: ''
   })
   
   const handleChange = name => event => {
     setValues({ ...values, [name]: event.target.value })
   }
-  const clickSubmit = () => {
+  const clickSubmit = async () => {
     const jwt = auth.isAuthenticated()
     const lesson = {
       title: values.title || undefined,
@@ -39,22 +43,30 @@ export default function NewLesson(props) {
       resource_url: values.resource_url || undefined,
       resource_type: values.resource_type
     }
-    newLesson({
+    if (values.videoFile) {
+      setValues({ ...values, uploading: true, error: '' })
+      const data = await uploadLessonVideo(props.courseId, lesson, values.videoFile)
+      if (data && data.error) {
+        setValues({ ...values, uploading: false, error: data.error })
+      } else {
+        props.addLesson(data)
+        setValues({ title: '', content: '', resource_url: '', resource_type: 'link', videoFile: null, uploading: false, error: '' })
+        setOpen(false)
+      }
+      return
+    }
+    const data = await newLesson({
       courseId: props.courseId
     }, {
       t: jwt.token
-    }, lesson).then((data) => {
-      if (data && data.error) {
-        setValues({...values, error: data.error})
-      } else {
-          props.addLesson(data)
-          setValues({...values, title: '',
-          content: '',
-          resource_url: '',
-          resource_type: 'link'})
-          setOpen(false)
-      }
-    })
+    }, lesson)
+    if (data && data.error) {
+      setValues({...values, error: data.error})
+    } else {
+      props.addLesson(data)
+      setValues({ title: '', content: '', resource_url: '', resource_type: 'link', videoFile: null, uploading: false, error: '' })
+      setOpen(false)
+    }
   }
   const handleClickOpen = () => {
     setOpen(true)
@@ -86,11 +98,12 @@ export default function NewLesson(props) {
             select
             label="Resource type"
             fullWidth
-            value={values.resource_type}
+            value={values.videoFile ? 'video' : values.resource_type}
             onChange={handleChange('resource_type')}
+            disabled={Boolean(values.videoFile)}
           >
             <MenuItem value="link">Link</MenuItem>
-            <MenuItem value="video">Video (direct media URL)</MenuItem>
+            <MenuItem value="video">Video URL</MenuItem>
             <MenuItem value="document">Document</MenuItem>
           </TextField>
           <TextField
@@ -102,6 +115,24 @@ export default function NewLesson(props) {
             fullWidth
             value={values.content} onChange={handleChange('content')}
           /><br/>
+          <input
+            aria-label="Upload lesson video"
+            type="file"
+            accept="video/mp4,video/quicktime,video/webm,video/ogg"
+            onChange={event => {
+              const videoFile = event.target.files && event.target.files[0]
+              setValues({
+                ...values,
+                videoFile: videoFile || null,
+                resource_type: videoFile ? 'video' : values.resource_type,
+                resource_url: videoFile ? '' : values.resource_url,
+                error: ''
+              })
+            }}
+          />
+          <Typography variant="caption">Upload MP4, MOV, WebM, or Ogg video (250 MB maximum).</Typography>
+          {values.videoFile && <Typography variant="body2">{values.videoFile.name}</Typography>}
+          {values.error && <Typography color="error">{values.error}</Typography>}
           <TextField
             margin="dense"
             label="Resource link"
@@ -113,11 +144,11 @@ export default function NewLesson(props) {
         </DialogContent>
         
         <DialogActions>
-          <Button onClick={handleClose} color="primary" variant="contained">
+          <Button onClick={handleClose} color="primary" variant="contained" disabled={values.uploading}>
             Cancel
           </Button>
-          <Button onClick={clickSubmit} color="secondary" variant="contained">
-            Add
+          <Button onClick={clickSubmit} color="secondary" variant="contained" disabled={values.uploading}>
+            {values.uploading ? 'Uploading…' : 'Add'}
           </Button>
         </DialogActions>
         </div>

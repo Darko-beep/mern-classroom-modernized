@@ -6,6 +6,8 @@ import {
   activityCreateSchema,
   activityResourceSchema,
   profileUpdateSchema,
+  liveClassCreateSchema,
+  liveClassAttendanceEventSchema,
   signUpSchema
 } from '../shared/contracts'
 
@@ -81,5 +83,23 @@ describe('course request contracts', () => {
       type: 'link',
       url: 'javascript:alert(1)'
     }).success).toBe(false)
+  })
+
+  it('validates live class schedules and bounded meeting duration', () => {
+    expect(liveClassCreateSchema.safeParse({
+      title: 'Weekly lesson',
+      startsAt: '2026-12-30T12:00:00.000Z',
+      durationMinutes: 60
+    }).success).toBe(true)
+    expect(liveClassCreateSchema.safeParse({
+      title: 'Too long',
+      startsAt: '2026-12-30T12:00:00.000Z',
+      durationMinutes: 500
+    }).success).toBe(false)
+  })
+
+  it('accepts only supported automatic attendance events', () => {
+    expect(liveClassAttendanceEventSchema.safeParse({ event: 'heartbeat' }).success).toBe(true)
+    expect(liveClassAttendanceEventSchema.safeParse({ event: 'present' }).success).toBe(false)
   })
 })

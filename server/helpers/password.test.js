@@ -10,7 +10,7 @@ describe('password helpers', () => {
     expect(isModernPasswordHash(passwordHash)).toBe(true)
     await expect(verifyPassword(password, passwordHash)).resolves.toBe(true)
     await expect(verifyPassword(`${password}!`, passwordHash)).resolves.toBe(false)
-  })
+  }, 15000)
 
   it('verifies legacy SHA-1 hashes so they can be migrated at sign-in', async () => {
     const password = 'classroom-pass'

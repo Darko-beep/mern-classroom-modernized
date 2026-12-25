@@ -24,6 +24,7 @@ import CheckCircle from '@material-ui/icons/CheckCircle'
 import RadioButtonUncheckedIcon from '@material-ui/icons/RadioButtonUnchecked'
 import { CardContent } from '@material-ui/core'
 import ActivityPanel from '../course/ActivityPanel'
+import LiveClassPanel from '../course/LiveClassPanel'
 
 
 const useStyles = makeStyles(theme => ({
@@ -327,6 +328,9 @@ export default function Enrollment ({match}) {
                 </Card></>)}
                 {enrollment.course._id && (
                   <ActivityPanel courseId={enrollment.course._id} isTeacher={false} />
+                )}
+                {enrollment.course._id && (
+                  <LiveClassPanel courseId={enrollment.course._id} isTeacher={false} />
                 )}
         </div>)
 }

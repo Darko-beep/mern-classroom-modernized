@@ -1,4 +1,5 @@
 import { signout } from './api-auth.js'
+import { setSessionCsrfToken } from './api-request'
 
 const auth = {
   isAuthenticated() {
@@ -11,24 +12,24 @@ const auth = {
       return false
   },
   authenticate(jwt, cb) {
-    if (typeof window !== "undefined")
-      sessionStorage.setItem('jwt', JSON.stringify(jwt))
+    if (typeof window !== "undefined") {
+      const session = { user: jwt.user, csrfToken: jwt.csrfToken }
+      sessionStorage.setItem('jwt', JSON.stringify(session))
+      setSessionCsrfToken(jwt.csrfToken)
+    }
     cb()
   },
   clearJWT(cb) {
-    if (typeof window !== "undefined")
-      sessionStorage.removeItem('jwt')
-    cb()
-    //optional
-    signout().then((data) => {
-      document.cookie = "t=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"
+    signout().finally(() => {
+      if (typeof window !== "undefined") sessionStorage.removeItem('jwt')
+      cb()
     })
   },
   updateUser(user, cb) {
     if(typeof window !== "undefined"){
       if(sessionStorage.getItem('jwt')){
          let auth = JSON.parse(sessionStorage.getItem('jwt'))
-         auth.user = {...auth.user, ...user}
+         auth = { ...auth, user: { ...auth.user, ...user } }
          sessionStorage.setItem('jwt', JSON.stringify(auth))
          cb()
        }

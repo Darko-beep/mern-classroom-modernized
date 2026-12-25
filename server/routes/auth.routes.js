@@ -20,6 +20,8 @@ router.route('/auth/teacher/signin')
 router.route('/auth/admin/signin')
   .post(authLimiter, signinForRole('admin'), validate(signInSchema), authCtrl.signin)
 router.route('/auth/signout')
-  .get(authCtrl.signout)
+  .post(authCtrl.signout)
+router.route('/auth/csrf')
+  .get(authCtrl.csrfToken)
 
 export default router

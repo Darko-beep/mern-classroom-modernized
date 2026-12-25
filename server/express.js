@@ -10,6 +10,9 @@ import courseRoutes from './routes/course.routes'
 import enrollmentRoutes from './routes/enrollment.routes'
 import adminRoutes from './routes/admin.routes'
 import activityRoutes from './routes/activity.routes'
+import liveClassRoutes from './routes/live-class.routes'
+import csrfProtection from './middleware/csrf-protection'
+import config from '../config/config'
 
 const CURRENT_WORKING_DIR = process.cwd()
 const app = express()
@@ -25,6 +28,8 @@ app.use(helmet({
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
       'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      'script-src': ["'self'", config.jitsiBaseUrl],
+      'frame-src': ["'self'", config.jitsiBaseUrl],
       'media-src': ["'self'", 'https:']
     }
   }
@@ -33,6 +38,9 @@ app.use(helmet({
 app.use(cors())
 app.get('/health', (req, res) => res.json({ status: 'ok' }))
 
+app.use('/api', csrfProtection)
+app.use('/auth', csrfProtection)
+
 // mount routes
 app.use('/', userRoutes)
 app.use('/', authRoutes)
@@ -40,6 +48,7 @@ app.use('/', courseRoutes)
 app.use('/', enrollmentRoutes)
 app.use('/', adminRoutes)
 app.use('/', activityRoutes)
+app.use('/', liveClassRoutes)
 
 const clientBuildPath = path.join(CURRENT_WORKING_DIR, 'dist')
 app.use(express.static(clientBuildPath))

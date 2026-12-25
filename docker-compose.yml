@@ -10,15 +10,24 @@ services:
       JWT_SECRET: ${JWT_SECRET:-development-only-change-me}
       ADMIN_USER_ID: ${ADMIN_USER_ID:-}
       MONGODB_URI: mongodb://mongo:27017/mernproject
+      MEDIA_STORAGE_DIR: /app/data/media
+      MAX_VIDEO_UPLOAD_BYTES: ${MAX_VIDEO_UPLOAD_BYTES:-262144000}
+      JITSI_BASE_URL: ${JITSI_BASE_URL:-http://localhost:8000}
+      JITSI_DOMAIN: ${JITSI_DOMAIN:-meet.jitsi}
+      JITSI_JWT_APP_ID: ${JITSI_JWT_APP_ID:-mern-classroom}
+      JITSI_JWT_SECRET: ${JITSI_JWT_SECRET:-local-jitsi-secret-change-me}
     ports:
       - "3000:3000"
       - "5173:5173"
     volumes:
       - .:/app
       - /app/node_modules
+      - video-data:/app/data/media
     depends_on:
       mongo:
         condition: service_healthy
+      jitsi-web:
+        condition: service_started
 
   mongo:
     image: mongo:7
@@ -32,5 +41,82 @@ services:
       timeout: 5s
       retries: 5
 
+  jitsi-prosody:
+    image: jitsi/prosody:stable
+    restart: unless-stopped
+    environment: &jitsi-environment
+      TZ: ${TZ:-UTC}
+      PUBLIC_URL: ${JITSI_PUBLIC_URL:-http://localhost:8000}
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "0"
+      AUTH_TYPE: jwt
+      JWT_APP_ID: ${JITSI_JWT_APP_ID:-mern-classroom}
+      JWT_APP_SECRET: ${JITSI_JWT_SECRET:-local-jitsi-secret-change-me}
+      JWT_ACCEPTED_ISSUERS: ${JITSI_JWT_APP_ID:-mern-classroom}
+      JWT_ACCEPTED_AUDIENCES: ${JITSI_JWT_APP_ID:-mern-classroom}
+      JWT_ALLOW_EMPTY: "0"
+      XMPP_DOMAIN: meet.jitsi
+      XMPP_AUTH_DOMAIN: auth.meet.jitsi
+      XMPP_MUC_DOMAIN: muc.meet.jitsi
+      XMPP_INTERNAL_MUC_DOMAIN: internal-muc.meet.jitsi
+      XMPP_GUEST_DOMAIN: guest.meet.jitsi
+      JICOFO_AUTH_USER: focus
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:-local-focus-password-change-me}
+      JVB_AUTH_USER: jvb
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:-local-jvb-password-change-me}
+      JIGASI_XMPP_USER: jigasi
+      JIGASI_XMPP_PASSWORD: ${JIGASI_XMPP_PASSWORD:-local-jigasi-password-change-me}
+      JIBRI_RECORDER_USER: recorder
+      JIBRI_RECORDER_PASSWORD: ${JIBRI_RECORDER_PASSWORD:-local-recorder-password-change-me}
+      JIBRI_XMPP_USER: jibri
+      JIBRI_XMPP_PASSWORD: ${JIBRI_XMPP_PASSWORD:-local-jibri-password-change-me}
+    volumes:
+      - jitsi-prosody:/config
+
+  jitsi-web:
+    image: jitsi/web:stable
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    environment:
+      <<: *jitsi-environment
+      ENABLE_HTTP_REDIRECT: "0"
+      DISABLE_HTTPS: "1"
+      ENABLE_LETSENCRYPT: "0"
+    volumes:
+      - jitsi-web:/config
+      - jitsi-web-transcripts:/usr/share/jitsi-meet/transcripts
+    depends_on:
+      - jitsi-prosody
+
+  jitsi-jicofo:
+    image: jitsi/jicofo:stable
+    restart: unless-stopped
+    environment:
+      <<: *jitsi-environment
+    volumes:
+      - jitsi-jicofo:/config
+    depends_on:
+      - jitsi-prosody
+
+  jitsi-jvb:
+    image: jitsi/jvb:stable
+    restart: unless-stopped
+    ports:
+      - "10000:10000/udp"
+    environment:
+      <<: *jitsi-environment
+      JVB_ADVERTISE_IPS: ${JVB_ADVERTISE_IPS:-127.0.0.1}
+    volumes:
+      - jitsi-jvb:/config
+    depends_on:
+      - jitsi-prosody
+
 volumes:
   mongo-data:
+  video-data:
+  jitsi-prosody:
+  jitsi-web:
+  jitsi-web-transcripts:
+  jitsi-jicofo:
+  jitsi-jvb:

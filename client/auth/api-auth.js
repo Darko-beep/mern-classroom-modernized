@@ -1,7 +1,9 @@
+import { apiFetch } from './api-request'
+
 const signin = async (user, role) => {
   try {
     const endpoint = role ? `/auth/${role}/signin/` : '/auth/signin/'
-    let response = await fetch(endpoint, {
+    let response = await apiFetch(endpoint, {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
@@ -18,7 +20,7 @@ const signin = async (user, role) => {
 
 const signout = async () => {
   try {
-    let response = await fetch('/auth/signout/', { method: 'GET' })
+    let response = await apiFetch('/auth/signout/', { method: 'POST' })
     return await response.json()
   } catch(err) {
     console.log(err)

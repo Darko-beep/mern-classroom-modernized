@@ -4,6 +4,7 @@ import { expressjwt } from 'express-jwt'
 import config from './../../config/config'
 import { isModernPasswordHash } from '../helpers/password'
 import { accountRole } from '../helpers/account-role'
+import crypto from 'crypto'
 
 const signin = async (req, res) => {
   try {
@@ -28,16 +29,25 @@ const signin = async (req, res) => {
     const token = jwt.sign({
       _id: user._id
     }, config.jwtSecret, { algorithm: 'HS256' })
+    const csrfToken = crypto.randomBytes(32).toString('hex')
 
-    res.cookie("t", token, {
+    res.cookie('t', token, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: 'strict',
       secure: config.env === 'production',
-      maxAge: 24 * 60 * 60 * 1000
+      maxAge: 24 * 60 * 60 * 1000,
+      path: '/'
+    })
+    res.cookie('csrfToken', csrfToken, {
+      httpOnly: false,
+      sameSite: 'strict',
+      secure: config.env === 'production',
+      maxAge: 24 * 60 * 60 * 1000,
+      path: '/'
     })
 
     return res.json({
-      token,
+      csrfToken,
       user: {
         _id: user._id,
         name: user.name,
@@ -57,18 +67,45 @@ const signin = async (req, res) => {
 const signout = (req, res) => {
   res.clearCookie('t', {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: config.env === 'production'
+    sameSite: 'strict',
+    secure: config.env === 'production',
+    path: '/'
   })
-  return res.status('200').json({
+  res.clearCookie('csrfToken', {
+    httpOnly: false,
+    sameSite: 'strict',
+    secure: config.env === 'production',
+    path: '/'
+  })
+  return res.status(200).json({
     message: "signed out"
   })
+}
+
+const csrfToken = (req, res) => {
+  const token = crypto.randomBytes(32).toString('hex')
+  res.cookie('csrfToken', token, {
+    httpOnly: false,
+    sameSite: 'strict',
+    secure: config.env === 'production',
+    maxAge: 24 * 60 * 60 * 1000,
+    path: '/'
+  })
+  return res.json({ csrfToken: token })
 }
 
 const jwtOptions = {
   secret: config.jwtSecret,
   algorithms: ['HS256'],
-  requestProperty: 'auth'
+  requestProperty: 'auth',
+  getToken: (req) => {
+    if (req.cookies && req.cookies.t) return req.cookies.t
+    const authorization = req.get('Authorization')
+    if (authorization && authorization.startsWith('Bearer ')) {
+      return authorization.slice(7)
+    }
+    return null
+  }
 }
 const requireSignin = expressjwt(jwtOptions)
 const optionalSignin = expressjwt({ ...jwtOptions, credentialsRequired: false })
@@ -87,6 +124,7 @@ const hasAuthorization = (req, res, next) => {
 export default {
   signin,
   signout,
+  csrfToken,
   requireSignin,
   optionalSignin,
   hasAuthorization

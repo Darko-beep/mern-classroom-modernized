@@ -1,11 +1,12 @@
+import { apiFetch } from '../auth/api-request'
+
 const create = async (params, credentials) => {
     try {
-        let response = await fetch('/api/enrollment/new/'+params.courseId, {
+        let response = await apiFetch('/api/enrollment/new/'+params.courseId, {
           method: 'POST',
           headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + credentials.t
           }
         })
       return await response.json()
@@ -16,11 +17,10 @@ const create = async (params, credentials) => {
   
   const listEnrolled = async (credentials, signal) => {
     try {
-      let response = await fetch('/api/enrollment/enrolled', {
+      let response = await apiFetch('/api/enrollment/enrolled', {
         method: 'GET',
         headers: {
             'Accept': 'application/json',
-            'Authorization': 'Bearer ' + credentials.t
         },
         signal: signal,
       })
@@ -32,11 +32,10 @@ const create = async (params, credentials) => {
 
   const enrollmentStats = async (params, credentials, signal) => {
     try {
-      let response = await fetch('/api/enrollment/stats/'+params.courseId, {
+      let response = await apiFetch('/api/enrollment/stats/'+params.courseId, {
         method: 'GET',
         headers: {
             'Accept': 'application/json',
-            'Authorization': 'Bearer ' + credentials.t
         },
         signal: signal,
       })
@@ -48,13 +47,12 @@ const create = async (params, credentials) => {
   
   const read = async (params, credentials, signal) => {
     try {
-      let response = await fetch('/api/enrollment/' + params.enrollmentId, {
+      let response = await apiFetch('/api/enrollment/' + params.enrollmentId, {
         method: 'GET',
         signal: signal,
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + credentials.t
         }
       })
       return await response.json()
@@ -65,12 +63,11 @@ const create = async (params, credentials) => {
   
   const complete = async (params, credentials, enrollment) => {
     try {
-      let response = await fetch('/api/enrollment/complete/' + params.enrollmentId, {
+      let response = await apiFetch('/api/enrollment/complete/' + params.enrollmentId, {
         method: 'PUT',
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + credentials.t
         },
         body: JSON.stringify(enrollment)
       })
@@ -82,12 +79,11 @@ const create = async (params, credentials) => {
   
   const remove = async (params, credentials) => {
     try {
-      let response = await fetch('/api/enrollment/' + params.enrollmentId, {
+      let response = await apiFetch('/api/enrollment/' + params.enrollmentId, {
         method: 'DELETE',
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + credentials.t
         }
       })
       return await response.json()

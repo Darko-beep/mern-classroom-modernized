@@ -18,5 +18,6 @@ COPY package.json yarn.lock ./
 RUN yarn install --production --frozen-lockfile
 COPY --from=development /app/dist ./dist
 COPY --from=development /app/client/assets/images/default.png ./client/assets/images/default.png
+VOLUME ["/app/data/media"]
 EXPOSE 3000
 CMD ["yarn", "start"]

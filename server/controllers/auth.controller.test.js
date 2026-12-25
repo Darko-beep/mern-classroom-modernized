@@ -43,4 +43,33 @@ describe('role-specific sign in', () => {
     })
     expect(res.cookie).not.toHaveBeenCalled()
   })
+
+  it('sets the HttpOnly session cookie and does not return the JWT', async () => {
+    User.findOne.mockResolvedValue({
+      _id: '507f1f77bcf86cd799439011',
+      name: 'Student',
+      email: 'student@example.com',
+      educator: false,
+      hashed_password: '$2b$12$existinghash',
+      authenticate: vi.fn().mockResolvedValue(true),
+      save: vi.fn()
+    })
+    const res = responseMock()
+
+    await authCtrl.signin({
+      body: { email: 'student@example.com', password: 'valid-pass' }
+    }, res)
+
+    expect(res.cookie.mock.calls[0][0]).toBe('t')
+    expect(res.cookie.mock.calls[0][2]).toMatchObject({
+      httpOnly: true,
+      sameSite: 'strict',
+      path: '/'
+    })
+    expect(res.cookie.mock.calls[1][0]).toBe('csrfToken')
+    expect(res.json.mock.calls[0][0]).toMatchObject({
+      user: { role: 'student', email: 'student@example.com' }
+    })
+    expect(res.json.mock.calls[0][0]).not.toHaveProperty('token')
+  })
 })

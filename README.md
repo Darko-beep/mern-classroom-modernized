@@ -19,7 +19,7 @@ A classroom application for educators to create, edit, and publish courses with 
 
 ## Docker Compose
 
-Run `docker compose up --build` to start the application and MongoDB. The client is available on port 5173 and the API on port 3000. MongoDB data is persisted in the `mongo-data` volume. The Compose default JWT secret is for local development only; provide a strong `JWT_SECRET` for any shared or deployed environment.
+Run `docker compose up --build` to start the application, MongoDB, and the self-hosted Jitsi Meet services. The client is available on port 5173, the API on port 3000, and Jitsi on port 8000. MongoDB, uploaded lesson videos, and Jitsi configuration persist in named Docker volumes. Local Compose defaults (including Jitsi service passwords and JWT secrets) are for development only; replace them before exposing the stack to other users.
 
 ## Build and tests
 
@@ -45,13 +45,21 @@ Use `/student/signin` for learners, `/teacher/signin` for teachers, and `/admin/
 
 ## Course resources and assessments
 
-Teachers can attach links, documents, and direct video URLs to lessons, then add course resources and activities from the course page. Activities support multiple-choice quizzes and exams (automatically scored) and free-response assignments (reviewed and graded by the course teacher). Students access activities from their enrolled course, can update an ungraded submission, and see scores or teacher feedback. Deadlines are optional; submissions after a deadline and updates after grading are rejected. Video resources should be direct HTTPS media URLs; use a shareable link for hosted videos that do not expose a playable media URL.
+Teachers can attach links, documents, direct video URLs, or upload MP4, MOV, WebM, and Ogg lesson videos. Uploaded files are stored outside the public static directory, streamed only to the course owner or enrolled students, and limited to 250 MB by default. Configure `MAX_VIDEO_UPLOAD_BYTES` and `MEDIA_STORAGE_DIR` to change that limit or storage path; back up the storage volume alongside MongoDB because the database stores video metadata and file references, not video contents. This local-volume option is intended for a single app instance and is not a video-transcoding or streaming platform.
+
+Activities support multiple-choice quizzes and exams (automatically scored) and free-response assignments (reviewed and graded by the course teacher). Students access activities from their enrolled course, can update an ungraded submission, and see scores or teacher feedback. Deadlines are optional; submissions after a deadline and updates after grading are rejected.
+
+## Live classes and attendance
+
+Teachers can schedule Jitsi Meet sessions from their course page. Enrolled students join from their enrollment page during the session window. Jitsi is an open-source, self-hosted video-conferencing service; the Compose stack runs its web, Prosody, Jicofo, and JVB services. It is a live meeting tool, not a one-way broadcast/CDN or recording/transcoding service.
+
+The embedded Jitsi client automatically reports when a student joins or leaves. A heartbeat keeps current participation visible, and a stale connection is closed automatically in the teacher's attendance roster. Records include join time, accumulated call duration, and join count. This is browser-reported meeting presence, not proctoring or tamper-proof identity verification; students must be signed in and enrolled, and the server issues room JWTs scoped to the specific room.
+
+For a real deployment, set strong unique values for `JITSI_JWT_SECRET`, `JICOFO_AUTH_PASSWORD`, `JVB_AUTH_PASSWORD`, `JIGASI_XMPP_PASSWORD`, `JIBRI_RECORDER_PASSWORD`, and `JIBRI_XMPP_PASSWORD`; use the same `JITSI_JWT_SECRET` in the app and Jitsi services. Set `JITSI_BASE_URL` and `JITSI_PUBLIC_URL` to the browser-reachable HTTPS Jitsi origin, keep `JITSI_DOMAIN=meet.jitsi` for this Compose configuration, and set `JVB_ADVERTISE_IPS` to the server's reachable IP. Publish the app/API and Jitsi behind HTTPS. Allow inbound UDP 10000 for Jitsi media; port 8000 is the local development web port. The included `127.0.0.1` JVB address only works for browsers on the same machine; LAN and internet clients require the host's reachable IP and suitable firewall/NAT rules.
 
 ## Authentication and password migration
 
-The client still receives a bearer JWT and stores it in `sessionStorage` to avoid breaking existing sign-in and API flows. The legacy `t` cookie is now HttpOnly, but bearer headers remain the active API authentication mechanism. Existing SHA-1 password hashes are verified on successful sign-in and transparently replaced with bcrypt hashes; new and changed passwords use bcrypt.
-
-Moving the active session to HttpOnly cookies is intentionally a separate migration because it changes every authenticated client request. The safe follow-up sequence is: add cookie authentication alongside bearer authentication; add CSRF protection and cookie-aware API calls; roll out the client and verify adoption; then stop returning/storing bearer tokens and remove bearer acceptance in a later release. Keep a rollback window before removing legacy-token support.
+The browser uses a signed JWT in a `Secure` (in production), `SameSite=Strict`, HttpOnly cookie as its primary API credential. Mutating cookie-authenticated requests require a matching CSRF cookie and request header. The client keeps only the user profile and CSRF token in `sessionStorage`; the server still accepts bearer JWTs as a temporary compatibility path for older clients, but new sign-ins do not return tokens. Sign out is a CSRF-protected POST and clears both cookies. Existing SHA-1 password hashes are verified on successful sign-in and transparently replaced with bcrypt hashes; new and changed passwords use bcrypt.
 
 ## TypeScript progression
 

@@ -1,10 +1,11 @@
+import { apiFetch } from '../auth/api-request'
+
 const request = async (url, credentials, options = {}) => {
-  const response = await fetch(url, {
+  const response = await apiFetch(url, {
     ...options,
     headers: {
       Accept: 'application/json',
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      Authorization: `Bearer ${credentials.t}`,
       ...options.headers
     }
   })

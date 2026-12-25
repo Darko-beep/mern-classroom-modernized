@@ -27,6 +27,7 @@ import DialogContent from '@material-ui/core/DialogContent'
 import DialogTitle from '@material-ui/core/DialogTitle'
 import Enroll from './../enrollment/Enroll'
 import ActivityPanel from './ActivityPanel'
+import LiveClassPanel from './LiveClassPanel'
 import {accountRole} from '../auth/account-role'
 
 const useStyles = makeStyles(theme => ({
@@ -262,6 +263,9 @@ export default function Course ({match}) {
                 </div>
                 {isTeacher && course._id && (
                   <ActivityPanel courseId={course._id} isTeacher />
+                )}
+                {isTeacher && course._id && (
+                  <LiveClassPanel courseId={course._id} isTeacher />
                 )}
               </Card>
               <Dialog open={open} onClose={handleClose} aria-labelledby="form-dialog-title">

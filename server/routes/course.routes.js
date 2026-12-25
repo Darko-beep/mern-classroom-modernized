@@ -5,6 +5,7 @@ import authCtrl from '../controllers/auth.controller'
 import { validate } from '../middleware/validate'
 import { lessonRequestSchema } from '../../shared/contracts'
 import { requireRole } from '../middleware/require-role'
+import mediaCtrl from '../controllers/media.controller'
 
 const router = express.Router()
 
@@ -23,6 +24,12 @@ router.route('/api/courses/defaultphoto')
 
 router.route('/api/courses/:courseId/lesson/new')
   .put(authCtrl.requireSignin, requireRole('teacher'), courseCtrl.isInstructor, validate(lessonRequestSchema), courseCtrl.newLesson)
+
+router.route('/api/courses/:courseId/media')
+  .post(authCtrl.requireSignin, requireRole('teacher'), courseCtrl.isInstructor, mediaCtrl.upload)
+
+router.route('/api/media/:mediaId')
+  .get(authCtrl.requireSignin, requireRole('teacher', 'student'), mediaCtrl.stream)
 
 router.route('/api/courses/:courseId')
   .get(authCtrl.optionalSignin, courseCtrl.read)

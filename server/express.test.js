@@ -46,4 +46,59 @@ describe('Express application', () => {
     expect(studies.status).toBe(401)
     expect(role.status).toBe(401)
   })
+
+  it('requires a matching CSRF token for cookie-authenticated API writes', async () => {
+    const rejected = await request(app)
+      .post('/api/unmapped')
+      .set('Cookie', 't=present')
+
+    const accepted = await request(app)
+      .post('/api/unmapped')
+      .set('Cookie', 't=present; csrfToken=matching-token')
+      .set('X-CSRF-Token', 'matching-token')
+
+    expect(rejected.status).toBe(403)
+    expect(rejected.body.error).toBe('CSRF token required')
+    expect(accepted.status).toBe(404)
+  })
+
+  it('allows signout only with CSRF protection when a session cookie exists', async () => {
+    const rejected = await request(app)
+      .post('/auth/signout')
+      .set('Cookie', 't=present')
+    const accepted = await request(app)
+      .post('/auth/signout')
+      .set('Cookie', 't=present; csrfToken=matching-token')
+      .set('X-CSRF-Token', 'matching-token')
+
+    expect(rejected.status).toBe(403)
+    expect(accepted.status).toBe(200)
+    expect(accepted.headers['set-cookie'].join(';')).toContain('t=;')
+  })
+
+  it('issues a CSRF token and matching cookie for existing sessions', async () => {
+    const response = await request(app).get('/auth/csrf')
+
+    expect(response.status).toBe(200)
+    expect(response.body.csrfToken).toMatch(/^[a-f\d]{64}$/)
+    expect(response.headers['set-cookie'].join(';')).toContain('csrfToken=')
+  })
+
+  it('requires a signed-in account before serving uploaded media', async () => {
+    const response = await request(app).get('/api/media/507f1f77bcf86cd799439011')
+
+    expect(response.status).toBe(401)
+  })
+
+  it('protects live class listings, room tokens, and attendance from anonymous requests', async () => {
+    const classes = await request(app).get('/api/courses/507f1f77bcf86cd799439011/live-classes')
+    const token = await request(app).get('/api/live-classes/507f1f77bcf86cd799439011/join')
+    const attendance = await request(app)
+      .post('/api/live-classes/507f1f77bcf86cd799439011/attendance')
+      .send({ event: 'joined' })
+
+    expect(classes.status).toBe(401)
+    expect(token.status).toBe(401)
+    expect(attendance.status).toBe(401)
+  })
 })

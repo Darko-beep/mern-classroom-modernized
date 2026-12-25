@@ -121,6 +121,16 @@ export const enrollmentCompleteSchema = z.object({
   complete: z.boolean()
 })
 
+export const liveClassCreateSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  startsAt: z.string().datetime(),
+  durationMinutes: z.number().int().min(10).max(240)
+})
+
+export const liveClassAttendanceEventSchema = z.object({
+  event: z.enum(['joined', 'heartbeat', 'left'])
+})
+
 export type SignUpInput = z.infer<typeof signUpSchema>
 export type SignInInput = z.infer<typeof signInSchema>
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>
@@ -130,3 +140,4 @@ export type ActivitySubmissionInput = z.infer<typeof activitySubmissionSchema>
 export type AssignmentGradeInput = z.infer<typeof assignmentGradeSchema>
 export type CourseLessonInput = z.infer<typeof courseLessonSchema>
 export type EnrollmentCompleteInput = z.infer<typeof enrollmentCompleteSchema>
+export type LiveClassCreateInput = z.infer<typeof liveClassCreateSchema>
