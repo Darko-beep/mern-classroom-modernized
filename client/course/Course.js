@@ -29,6 +29,7 @@ import Enroll from './../enrollment/Enroll'
 import ActivityPanel from './ActivityPanel'
 import LiveClassPanel from './LiveClassPanel'
 import {accountRole} from '../auth/account-role'
+import Notification from '../core/Notification'
 
 const useStyles = makeStyles(theme => ({
     root: theme.mixins.gutters({
@@ -173,6 +174,10 @@ export default function Course ({match}) {
           : '/api/courses/defaultphoto'
     return (
         <div className={classes.root}>
+              <Notification
+                message={values.error}
+                onClose={() => setValues((current) => ({ ...current, error: '' }))}
+              />
               <Card className={classes.card}>
                 <CardHeader
                   title={course.name}

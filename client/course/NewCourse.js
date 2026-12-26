@@ -7,10 +7,10 @@ import FileUpload from '@material-ui/icons/AddPhotoAlternate'
 import auth from './../auth/auth-helper'
 import TextField from '@material-ui/core/TextField'
 import Typography from '@material-ui/core/Typography'
-import Icon from '@material-ui/core/Icon'
 import { makeStyles } from '@material-ui/core/styles'
 import {create} from './api-course.js'
 import {Link, Redirect} from 'react-router-dom'
+import Notification from '../core/Notification'
 
 const useStyles = makeStyles(theme => ({
   card: {
@@ -60,7 +60,7 @@ export default function NewCourse() {
     const value = name === 'image'
       ? event.target.files[0]
       : event.target.value
-    setValues({...values, [name]: value })
+    setValues({...values, [name]: value, error: '' })
   }
   const clickSubmit = () => {
     let courseData = new FormData()
@@ -88,7 +88,7 @@ export default function NewCourse() {
       <Card className={classes.card}>
         <CardContent>
           <Typography variant="h6" className={classes.title}>
-            New Course
+            Create a course
           </Typography>
           <br/>
           <input accept="image/*" onChange={handleChange('image')} className={classes.input} id="icon-button-file" type="file" />
@@ -98,7 +98,7 @@ export default function NewCourse() {
               <FileUpload/>
             </Button>
           </label> <span className={classes.filename}>{values.image ? values.image.name : ''}</span><br/>
-          <TextField id="name" label="Name" className={classes.textField} value={values.name} onChange={handleChange('name')} margin="normal"/><br/>
+          <TextField id="name" label="Course name" className={classes.textField} value={values.name} onChange={handleChange('name')} margin="normal"/><br/>
           <TextField
             id="multiline-flexible"
             label="Description"
@@ -110,16 +110,15 @@ export default function NewCourse() {
             margin="normal"
           /><br/> 
           <TextField id="category" label="Category" className={classes.textField} value={values.category} onChange={handleChange('category')} margin="normal"/><br/>
-          {
-            values.error && (<Typography component="p" color="error">
-              <Icon color="error" className={classes.error}>error</Icon>
-              {values.error}</Typography>)
-          }
         </CardContent>
         <CardActions>
-          <Button color="primary" variant="contained" onClick={clickSubmit} className={classes.submit}>Submit</Button>
+          <Button color="primary" variant="contained" onClick={clickSubmit} className={classes.submit}>Create course</Button>
           <Link to='/teach/courses' className={classes.submit}><Button variant="contained">Cancel</Button></Link>
         </CardActions>
+        <Notification
+          message={values.error}
+          onClose={() => setValues((current) => ({ ...current, error: '' }))}
+        />
       </Card>
     </div>)
 }

@@ -21,9 +21,12 @@ const auth = {
   },
   clearJWT(cb) {
     signout().finally(() => {
-      if (typeof window !== "undefined") sessionStorage.removeItem('jwt')
+      auth.clearLocalSession()
       cb()
     })
+  },
+  clearLocalSession() {
+    if (typeof window !== "undefined") sessionStorage.removeItem('jwt')
   },
   updateUser(user, cb) {
     if(typeof window !== "undefined"){

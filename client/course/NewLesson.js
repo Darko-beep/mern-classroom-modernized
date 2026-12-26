@@ -12,6 +12,7 @@ import Add from '@material-ui/icons/AddBox'
 import {makeStyles} from '@material-ui/core/styles'
 import {newLesson, uploadLessonVideo} from './api-course'
 import auth from './../auth/auth-helper'
+import Notification from '../core/Notification'
 
 const useStyles = makeStyles(theme => ({
     form: {
@@ -83,12 +84,12 @@ export default function NewLesson(props) {
       </Button>
       <Dialog open={open} onClose={handleClose} aria-labelledby="form-dialog-title">
       <div className={classes.form}>
-        <DialogTitle id="form-dialog-title">Add New Lesson</DialogTitle>
+        <DialogTitle id="form-dialog-title">Add a lesson</DialogTitle>
         <DialogContent>
           
           <TextField
             margin="dense"
-            label="Title"
+            label="Lesson title"
             type="text"
             fullWidth
             value={values.title} onChange={handleChange('title')}
@@ -96,19 +97,19 @@ export default function NewLesson(props) {
           <TextField
             margin="dense"
             select
-            label="Resource type"
+            label="What are you sharing?"
             fullWidth
             value={values.videoFile ? 'video' : values.resource_type}
             onChange={handleChange('resource_type')}
             disabled={Boolean(values.videoFile)}
           >
-            <MenuItem value="link">Link</MenuItem>
-            <MenuItem value="video">Video URL</MenuItem>
+            <MenuItem value="link">Web link</MenuItem>
+            <MenuItem value="video">Video link</MenuItem>
             <MenuItem value="document">Document</MenuItem>
           </TextField>
           <TextField
             margin="dense"
-            label="Content"
+            label="Lesson notes"
             type="text"
             multiline
             rows="5"
@@ -130,9 +131,12 @@ export default function NewLesson(props) {
               })
             }}
           />
-          <Typography variant="caption">Upload MP4, MOV, WebM, or Ogg video (250 MB maximum).</Typography>
+          <Typography variant="caption">Add a video file (MP4, MOV, WebM, or Ogg, up to 250 MB) or share a video link.</Typography>
           {values.videoFile && <Typography variant="body2">{values.videoFile.name}</Typography>}
-          {values.error && <Typography color="error">{values.error}</Typography>}
+          <Notification
+            message={values.error}
+            onClose={() => setValues((current) => ({ ...current, error: '' }))}
+          />
           <TextField
             margin="dense"
             label="Resource link"
@@ -148,7 +152,7 @@ export default function NewLesson(props) {
             Cancel
           </Button>
           <Button onClick={clickSubmit} color="secondary" variant="contained" disabled={values.uploading}>
-            {values.uploading ? 'Uploading…' : 'Add'}
+            {values.uploading ? 'Uploading…' : 'Add lesson'}
           </Button>
         </DialogActions>
         </div>

@@ -5,6 +5,7 @@ import {makeStyles} from '@material-ui/core/styles'
 import {create} from './api-enrollment'
 import auth from './../auth/auth-helper'
 import {Redirect} from 'react-router-dom'
+import Notification from '../core/Notification'
 
 const useStyles = makeStyles(theme => ({
     form: {
@@ -39,7 +40,13 @@ export default function Enroll(props) {
     }
 
   return (
-      <Button variant="contained" color="secondary" onClick={clickEnroll}> Enroll </Button>
+      <>
+        <Button variant="contained" color="secondary" onClick={clickEnroll}> Enroll </Button>
+        <Notification
+          message={values.error}
+          onClose={() => setValues((current) => ({ ...current, error: '' }))}
+        />
+      </>
   )
 }
 

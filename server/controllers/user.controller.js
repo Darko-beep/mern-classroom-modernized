@@ -37,9 +37,17 @@ const userByID = async (req, res, next, id) => {
 }
 
 const read = (req, res) => {
-  req.profile.hashed_password = undefined
-  req.profile.salt = undefined
-  return res.json(req.profile)
+  const profile = req.profile.toObject()
+  delete profile.hashed_password
+  delete profile.salt
+  delete profile.authVersion
+  delete profile.passwordResetTokenHash
+  delete profile.passwordResetExpires
+  delete profile.passwordResetRequestedAt
+  if (req.auth._id.toString() !== profile._id.toString()) {
+    delete profile.phone
+  }
+  return res.json(profile)
 }
 
 const list = async (req, res) => {
@@ -56,15 +64,27 @@ const list = async (req, res) => {
 const update = async (req, res) => {
   try {
     let user = req.profile
-    const { name, email, password } = req.body
+    const { name, email, password, phone, about } = req.body
     if (name !== undefined) user.name = name
     if (email !== undefined) user.email = email
-    if (password !== undefined) await user.setPassword(password)
+    if (password !== undefined) {
+      await user.setPassword(password)
+      user.passwordResetTokenHash = undefined
+      user.passwordResetExpires = undefined
+      user.passwordResetRequestedAt = undefined
+    }
+    if (phone !== undefined) user.phone = phone
+    if (about !== undefined) user.about = about
     user.updated = Date.now()
     await user.save()
-    user.hashed_password = undefined
-    user.salt = undefined
-    res.json(user)
+    const safeUser = user.toObject()
+    delete safeUser.hashed_password
+    delete safeUser.salt
+    delete safeUser.authVersion
+    delete safeUser.passwordResetTokenHash
+    delete safeUser.passwordResetExpires
+    delete safeUser.passwordResetRequestedAt
+    res.json(safeUser)
   } catch (err) {
     return res.status(400).json({
       error: errorHandler.getErrorMessage(err)
@@ -76,9 +96,14 @@ const remove = async (req, res) => {
   try {
     let user = req.profile
     let deletedUser = await user.remove()
-    deletedUser.hashed_password = undefined
-    deletedUser.salt = undefined
-    res.json(deletedUser)
+    const safeUser = deletedUser.toObject()
+    delete safeUser.hashed_password
+    delete safeUser.salt
+    delete safeUser.authVersion
+    delete safeUser.passwordResetTokenHash
+    delete safeUser.passwordResetExpires
+    delete safeUser.passwordResetRequestedAt
+    res.json(safeUser)
   } catch (err) {
     return res.status(400).json({
       error: errorHandler.getErrorMessage(err)

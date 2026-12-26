@@ -10,9 +10,11 @@ import DialogContentText from '@material-ui/core/DialogContentText'
 import DialogTitle from '@material-ui/core/DialogTitle'
 import auth from './../auth/auth-helper'
 import {remove} from './api-course.js'
+import Notification from '../core/Notification'
 
 export default function DeleteCourse(props) {
   const [open, setOpen] = useState(false)
+  const [error, setError] = useState('')
   
   const jwt = auth.isAuthenticated()
   const clickButton = () => {
@@ -23,7 +25,7 @@ export default function DeleteCourse(props) {
       courseId: props.course._id
     }, {t: jwt.token}).then((data) => {
       if (data.error) {
-        console.log(data.error)
+      setError(data.error)
       } else {
         setOpen(false)
         props.onRemove(props.course)
@@ -34,6 +36,7 @@ export default function DeleteCourse(props) {
     setOpen(false)
   }
     return (<span>
+      <Notification message={error} onClose={() => setError('')} />
       <IconButton aria-label="Delete" onClick={clickButton} color="secondary">
         <DeleteIcon/>
       </IconButton>

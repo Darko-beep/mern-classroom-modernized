@@ -23,20 +23,22 @@ const useStyles = makeStyles(theme => ({
   },
   tile: {
     textAlign: 'center',
-    border: '1px solid #cecece',
-    backgroundColor:'#04040c'
+    border: '1px solid #e5e9f2',
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    overflow: 'hidden'
   },
   image: {
     height: '100%'
   },
   tileBar: {
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: 'rgba(23, 32, 51, 0.86)',
     textAlign: 'left'
   },
   tileTitle: {
     fontSize:'1.1em',
     marginBottom:'5px',
-    color:'#fffde7',
+    color:'#ffffff',
     display:'block'
   },
   action:{

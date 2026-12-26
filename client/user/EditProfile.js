@@ -5,35 +5,40 @@ import CardContent from '@material-ui/core/CardContent'
 import Button from '@material-ui/core/Button'
 import TextField from '@material-ui/core/TextField'
 import Typography from '@material-ui/core/Typography'
-import Icon from '@material-ui/core/Icon'
 import { makeStyles } from '@material-ui/core/styles'
 import auth from './../auth/auth-helper'
 import {read, update} from './api-user.js'
 import {Redirect} from 'react-router-dom'
+import Notification from '../core/Notification'
+import {Link} from 'react-router-dom'
 
 const useStyles = makeStyles(theme => ({
   card: {
-    maxWidth: 600,
+    maxWidth: 720,
     margin: 'auto',
-    textAlign: 'center',
     marginTop: theme.spacing(12),
-    paddingBottom: theme.spacing(2)
+    marginBottom: theme.spacing(4),
+    padding: theme.spacing(2, 2, 1)
   },
   title: {
-    margin: theme.spacing(2),
-    color: theme.palette.protectedTitle
-  },
-  error: {
-    verticalAlign: 'middle'
+    marginBottom: theme.spacing(1),
+    color: theme.palette.text.primary
   },
   textField: {
-    marginLeft: theme.spacing(1),
-    marginRight: theme.spacing(1),
-    width: 300
+    width: '100%',
+    marginTop: theme.spacing(1.5)
   },
   submit: {
-    margin: 'auto',
-    marginBottom: theme.spacing(2)
+    minWidth: 130
+  },
+  intro: {
+    marginBottom: theme.spacing(2.5),
+    color: theme.palette.text.secondary
+  },
+  section: {
+    marginTop: theme.spacing(2.5),
+    marginBottom: theme.spacing(0.5),
+    color: theme.palette.primary.dark
   }
 }))
 
@@ -43,6 +48,8 @@ export default function EditProfile({ match }) {
     name: '',
     password: '',
     email: '',
+    phone: '',
+    about: '',
     open: false,
     error: '',
     redirectToProfile: false
@@ -59,7 +66,7 @@ export default function EditProfile({ match }) {
       if (data && data.error) {
         setValues({...values, error: data.error})
       } else {
-        setValues({...values, name: data.name, email: data.email})
+        setValues({...values, name: data.name, email: data.email, phone: data.phone || '', about: data.about || ''})
       }
     })
     return function cleanup(){
@@ -72,7 +79,9 @@ export default function EditProfile({ match }) {
     const user = {
       name: values.name || undefined,
       email: values.email || undefined,
-      password: values.password || undefined
+      password: values.password || undefined,
+      phone: values.phone,
+      about: values.about
     }
     update({
       userId: match.params.userId
@@ -89,7 +98,7 @@ export default function EditProfile({ match }) {
     })
   }
   const handleChange = name => event => {
-    setValues({...values, [name]: event.target.value})
+    setValues({ ...values, [name]: event.target.value, error: '' })
   }
     if (values.redirectToProfile) {
       return (<Redirect to={'/user/' + values.userId}/>)
@@ -97,23 +106,28 @@ export default function EditProfile({ match }) {
     return (
       <Card className={classes.card}>
         <CardContent>
-          <Typography variant="h6" className={classes.title}>
-            Edit Profile
+          <Typography variant="h5" component="h1" className={classes.title}>
+            Your profile
           </Typography>
-          <TextField id="name" label="Name" className={classes.textField} value={values.name} onChange={handleChange('name')} margin="normal"/><br/>
-          <TextField id="email" type="email" label="Email" className={classes.textField} value={values.email} onChange={handleChange('email')} margin="normal"/><br/>
-          <TextField id="password" type="password" label="Password" className={classes.textField} value={values.password} onChange={handleChange('password')} margin="normal"/><br/>
-          <br/>
-          <br/> {
-            values.error && (<Typography component="p" color="error">
-              <Icon color="error" className={classes.error}>error</Icon>
-              {values.error}
-            </Typography>)
-          }
+          <Typography variant="body2" className={classes.intro}>
+            Keep your account details current. Your phone number stays private; your short introduction is visible to signed-in users on your profile.
+          </Typography>
+          <TextField id="name" label="Full name" className={classes.textField} fullWidth value={values.name} onChange={handleChange('name')} margin="normal" autoComplete="name" required/>
+          <TextField id="email" type="email" label="Email address" className={classes.textField} fullWidth value={values.email} onChange={handleChange('email')} margin="normal" autoComplete="email" required/>
+          <Typography variant="subtitle2" className={classes.section}>Contact and introduction</Typography>
+          <TextField id="phone" type="tel" label="Contact phone" className={classes.textField} fullWidth value={values.phone} onChange={handleChange('phone')} margin="normal" autoComplete="tel" inputProps={{ maxLength: 32 }} helperText="Private to you; only shown when you view your own profile."/>
+          <TextField id="about" label="About me" className={classes.textField} fullWidth multiline minRows={3} value={values.about} onChange={handleChange('about')} margin="normal" inputProps={{ maxLength: 500 }} helperText={`${values.about.length}/500 characters. Visible to signed-in users on your profile.`}/>
+          <Typography variant="subtitle2" className={classes.section}>Change password</Typography>
+          <TextField id="password" type="password" label="New password" className={classes.textField} fullWidth value={values.password} onChange={handleChange('password')} margin="normal" autoComplete="new-password" helperText="Leave blank to keep your current password."/>
         </CardContent>
         <CardActions>
-          <Button color="primary" variant="contained" onClick={clickSubmit} className={classes.submit}>Submit</Button>
+          <Button component={Link} to={`/user/${match.params.userId}`} color="default">Cancel</Button>
+          <Button color="primary" variant="contained" onClick={clickSubmit} className={classes.submit}>Save changes</Button>
         </CardActions>
+        <Notification
+          message={values.error}
+          onClose={() => setValues((current) => ({ ...current, error: '' }))}
+        />
       </Card>
     )
 }

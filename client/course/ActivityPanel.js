@@ -15,6 +15,7 @@ import {
   makeStyles
 } from '@material-ui/core'
 import auth from '../auth/auth-helper'
+import Notification from '../core/Notification'
 import {
   createActivity,
   gradeSubmission,
@@ -113,7 +114,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
         }
       })
       .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setError('Unable to load course activities.')
+        if (requestError.name !== 'AbortError') setError('We couldn’t load these course activities. Please try again.')
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
@@ -135,7 +136,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
 
   const addResource = () => {
     if (!newResource.title.trim() || !newResource.url.trim()) {
-      setError('Add a title and URL for the resource.')
+      setError('Add a title and a link for this resource.')
       return
     }
     setResources((current) => [...current, newResource])
@@ -175,7 +176,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
         setQuestions([blankQuestion(kind)])
       }
     } catch (requestError) {
-      setError('Unable to save this activity.')
+      setError('We couldn’t save this activity. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -196,7 +197,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
         setSubmissions((current) => ({ ...current, [activity._id]: [result] }))
       }
     } catch (requestError) {
-      setError('Unable to submit your work.')
+      setError('We couldn’t send your work just now. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -218,7 +219,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
         }))
       }
     } catch (requestError) {
-      setError('Unable to save the assignment grade.')
+      setError('We couldn’t save this grade. Please try again.')
     }
   }
 
@@ -236,11 +237,11 @@ export default function ActivityPanel({ courseId, isTeacher }) {
       <Typography variant="h5" gutterBottom>
         {isTeacher ? 'Learning resources and assessments' : 'Learning resources and activities'}
       </Typography>
-      {error && <Typography className={classes.error} color="error" role="alert">{error}</Typography>}
+      <Notification message={error} onClose={() => setError('')} />
       {isTeacher && (
         <Card className={classes.card}>
           <CardContent>
-            <Typography variant="h6" gutterBottom>Create course activity</Typography>
+            <Typography variant="h6" gutterBottom>Add a quiz, exam, or assignment</Typography>
             <form onSubmit={create}>
               <TextField
                 className={classes.field}
@@ -494,7 +495,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
                     disabled={saving || Boolean(submission?.gradedAt)}
                     onClick={() => sendSubmission(activity)}
                   >
-                    {saving ? 'Submitting…' : submission ? 'Update submission' : 'Submit'}
+                    {saving ? 'Sending…' : submission ? 'Update submission' : 'Send work'}
                   </Button>
                 </>
               )}

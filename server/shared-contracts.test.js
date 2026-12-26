@@ -8,10 +8,25 @@ import {
   profileUpdateSchema,
   liveClassCreateSchema,
   liveClassAttendanceEventSchema,
+  passwordResetRequestSchema,
+  passwordResetSchema,
   signUpSchema
 } from '../shared/contracts'
 
 describe('course request contracts', () => {
+  it('validates password recovery requests and minimum password length', () => {
+    expect(passwordResetRequestSchema.safeParse({ email: 'student@example.com' }).success).toBe(true)
+    expect(passwordResetRequestSchema.safeParse({ email: 'not-an-email' }).success).toBe(false)
+    expect(passwordResetSchema.safeParse({
+      token: 'a'.repeat(64),
+      password: 'new-classroom-pass'
+    }).success).toBe(true)
+    expect(passwordResetSchema.safeParse({
+      token: 'short',
+      password: '123'
+    }).success).toBe(false)
+  })
+
   it('allows a new course to use the model default for unpublished status', () => {
     expect(courseCreateFieldsSchema.safeParse({
       name: 'Intro to MERN',
@@ -43,6 +58,24 @@ describe('course request contracts', () => {
     })
 
     expect(signup).not.toHaveProperty('educator')
+  })
+
+  it('accepts optional contact and about details while validating phone format', () => {
+    const signup = signUpSchema.parse({
+      name: 'Student',
+      email: 'student@example.com',
+      password: 'classroom-pass',
+      phone: '+1 (555) 123-4567',
+      about: 'Learning web development.'
+    })
+
+    expect(signup.phone).toBe('+1 (555) 123-4567')
+    expect(signUpSchema.safeParse({
+      name: 'Student',
+      email: 'student@example.com',
+      password: 'classroom-pass',
+      phone: 'not a phone'
+    }).success).toBe(false)
   })
 
   it('does not allow profile edits to change educator privileges', () => {

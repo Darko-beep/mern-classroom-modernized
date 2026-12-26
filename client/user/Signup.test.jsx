@@ -11,7 +11,10 @@ describe('Signup', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByRole('heading', { name: 'Sign Up' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Submit' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Create your classroom account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Contact phone')).toBeInTheDocument()
+    expect(screen.getByLabelText('About me')).toBeInTheDocument()
+    expect(screen.getByText(/Private to you/)).toBeInTheDocument()
   })
 })

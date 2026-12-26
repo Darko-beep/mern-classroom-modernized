@@ -12,20 +12,20 @@ import {accountRole} from './../auth/account-role'
 
 const isActive = (history, path) => {
   if (history.location.pathname == path)
-    return {color: '#f57c00'}
+    return {color: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.12)'}
   else
-    return {color: '#fffde7'}
+    return {color: '#d9e1f2'}
 }
 const isPartActive = (history, path) => {
   if (history.location.pathname.includes(path))
-    return {color: '#fffde7', backgroundColor: '#f57c00', marginRight:10}
+    return {color: '#ffffff', backgroundColor: 'rgba(129, 140, 248, 0.22)', marginRight: 10}
   else
-    return {color: '#616161', backgroundColor: '#fffde7', border:'1px solid #f57c00', marginRight:10}
+    return {color: '#d9e1f2', backgroundColor: 'transparent', border: '1px solid rgba(217, 225, 242, 0.24)', marginRight: 10}
 }
 const Menu = withRouter(({history}) => (
   <AppBar position="fixed" style={{zIndex:12343455}}>
     <Toolbar>
-      <Typography variant="h6" color="inherit">
+      <Typography variant="h6" color="inherit" style={{fontWeight: 750, letterSpacing: '-0.03em'}}>
         MERN Classroom
       </Typography>
       <div>

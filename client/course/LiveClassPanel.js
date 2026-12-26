@@ -15,6 +15,7 @@ import {
   listLiveClasses
 } from './api-live-class'
 import JitsiMeeting from './JitsiMeeting'
+import Notification from '../core/Notification'
 
 const localDateTime = (date) => {
   const offset = date.getTimezoneOffset() * 60000
@@ -71,7 +72,7 @@ export default function LiveClassPanel({ courseId, isTeacher }) {
     const controller = new AbortController()
     refresh(controller.signal)
       .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setError('Unable to load live classes.')
+        if (requestError.name !== 'AbortError') setError('We couldn’t load the live classes. Please try again.')
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
@@ -82,7 +83,7 @@ export default function LiveClassPanel({ courseId, isTeacher }) {
   useEffect(() => {
     if (!isTeacher) return undefined
     const timer = window.setInterval(() => {
-      refresh().catch(() => setError('Unable to refresh attendance.'))
+      refresh().catch(() => setError('We couldn’t refresh attendance. Please try again.'))
     }, 30000)
     return () => window.clearInterval(timer)
   }, [courseId, isTeacher])
@@ -121,9 +122,9 @@ export default function LiveClassPanel({ courseId, isTeacher }) {
   return (
     <Card style={{ marginTop: 24 }}>
       <CardContent>
-        <Typography variant="h5" gutterBottom>Live classes & attendance</Typography>
+        <Typography variant="h5" gutterBottom>Live classes and attendance</Typography>
         <Typography variant="body2" color="textSecondary" paragraph>
-          Live rooms use Jitsi Meet. Attendance is recorded when an enrolled student joins and leaves.
+          Students’ attendance is recorded when they join and leave a live class.
         </Typography>
         {isTeacher && (
           <form onSubmit={create} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
@@ -153,11 +154,11 @@ export default function LiveClassPanel({ courseId, isTeacher }) {
             <Button type="submit" variant="contained" color="primary">Schedule live class</Button>
           </form>
         )}
-        {error && <Typography color="error" role="alert">{error}</Typography>}
+        <Notification message={error} onClose={() => setError('')} />
         {loading && <Typography>Loading live classes…</Typography>}
         {!loading && classes.length === 0 && (
           <Typography color="textSecondary">
-            {isTeacher ? 'No live classes scheduled yet.' : 'There are no live classes scheduled for this course.'}
+            {isTeacher ? 'No live classes yet. Schedule one when you’re ready.' : 'Your teacher hasn’t scheduled a live class yet.'}
           </Typography>
         )}
         {classes.map((liveClass) => (

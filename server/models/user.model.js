@@ -13,11 +13,28 @@ const UserSchema = new mongoose.Schema({
     match: [/.+\@.+\..+/, 'Please fill a valid email address'],
     required: 'Email is required'
   },
+  phone: {
+    type: String,
+    trim: true,
+    maxlength: 32
+  },
+  about: {
+    type: String,
+    trim: true,
+    maxlength: 500
+  },
   hashed_password: {
     type: String,
     required: "Password is required"
   },
   salt: String,
+  authVersion: {
+    type: Number,
+    default: 0
+  },
+  passwordResetTokenHash: String,
+  passwordResetExpires: Date,
+  passwordResetRequestedAt: Date,
   updated: Date,
   created: {
     type: Date,

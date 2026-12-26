@@ -21,6 +21,29 @@ const jitsiBaseUrl = process.env.JITSI_BASE_URL || 'https://localhost:8000'
 if (!/^https?:\/\/[^/]+\/?$/i.test(jitsiBaseUrl)) {
   throw new Error('JITSI_BASE_URL must be an HTTP(S) origin without a path')
 }
+const smtpPort = Number(process.env.SMTP_PORT || 587)
+if (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535) {
+  throw new Error('SMTP_PORT must be a valid port number')
+}
+const smtpHost = (process.env.SMTP_HOST || '').trim()
+const smtpUser = process.env.SMTP_USER || ''
+const smtpPass = process.env.SMTP_PASS || ''
+const mailFrom = (process.env.MAIL_FROM || '').trim()
+const appBaseUrl = (process.env.APP_BASE_URL || 'http://localhost:5173').replace(/\/$/, '')
+let validAppBaseUrl = false
+try {
+  const parsedAppBaseUrl = new URL(appBaseUrl)
+  validAppBaseUrl = ['http:', 'https:'].includes(parsedAppBaseUrl.protocol) &&
+    parsedAppBaseUrl.origin === appBaseUrl
+} catch (err) {
+  validAppBaseUrl = false
+}
+const smtpCredentialsValid = Boolean(smtpUser) === Boolean(smtpPass)
+const smtpSettingsProvided = Boolean(smtpHost || smtpUser || smtpPass || mailFrom)
+if (smtpSettingsProvided && (!smtpHost || !mailFrom || !smtpCredentialsValid)) {
+  throw new Error('Configure SMTP_HOST and MAIL_FROM, and provide both SMTP_USER and SMTP_PASS or neither')
+}
+const smtpConfigured = Boolean(smtpHost && mailFrom && smtpCredentialsValid)
 
 const config = {
   env,
@@ -33,6 +56,17 @@ const config = {
   jitsiJwtSecret: jitsiJwtSecret || 'local-jitsi-secret-change-me',
   jwtSecret: jwtSecret || 'local-development-secret-change-me',
   adminUserId,
+  appBaseUrl,
+  validAppBaseUrl,
+  mailFrom,
+  smtp: smtpConfigured ? {
+    host: smtpHost,
+    port: smtpPort,
+    secure: process.env.SMTP_SECURE
+      ? process.env.SMTP_SECURE.toLowerCase() === 'true'
+      : smtpPort === 465,
+    ...(smtpUser ? { auth: { user: smtpUser, pass: smtpPass } } : {})
+  } : null,
   mongoUri: process.env.MONGODB_URI ||
     process.env.MONGO_HOST ||
     'mongodb://' + (process.env.IP || 'localhost') + ':' +

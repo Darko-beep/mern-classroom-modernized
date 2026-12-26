@@ -30,6 +30,20 @@ describe('Express application', () => {
     expect(response.body.error).toBe('Invalid request body')
   })
 
+  it('validates password recovery requests before looking up an account', async () => {
+    const forgot = await request(app)
+      .post('/auth/password/forgot')
+      .send({ email: 'not-an-email' })
+    const reset = await request(app)
+      .post('/auth/password/reset')
+      .send({ token: 'short', password: '123' })
+
+    expect(forgot.status).toBe(400)
+    expect(reset.status).toBe(400)
+    expect(forgot.body.error).toBe('Invalid request body')
+    expect(reset.body.error).toBe('Invalid request body')
+  })
+
   it('returns JSON for unknown API routes', async () => {
     const response = await request(app).get('/api/not-a-route')
 

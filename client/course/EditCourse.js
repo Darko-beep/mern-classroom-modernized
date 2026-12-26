@@ -21,6 +21,7 @@ import {read, update} from './api-course.js'
 import {Link, Redirect} from 'react-router-dom'
 import auth from './../auth/auth-helper'
 import Divider from '@material-ui/core/Divider'
+import Notification from '../core/Notification'
 
 const useStyles = makeStyles(theme => ({
     root: theme.mixins.gutters({
@@ -116,6 +117,7 @@ export default function EditCourse ({match}) {
     ? event.target.files[0]
     : event.target.value
     setCourse({ ...course, [name]: value })
+    setValues((current) => ({ ...current, error: '' }))
   }
   const handleLessonChange = (name, index) => event => {
     const lessons = course.lessons
@@ -147,7 +149,6 @@ export default function EditCourse ({match}) {
         t: jwt.token
       }, courseData).then((data) => {
         if (data && data.error) {
-            console.log(data.error)
           setValues({...values, error: data.error})
         } else {
           setValues({...values, redirect: true})
@@ -162,6 +163,10 @@ export default function EditCourse ({match}) {
           : '/api/courses/defaultphoto'
     return (
         <div className={classes.root}>
+              <Notification
+                message={values.error}
+                onClose={() => setValues((current) => ({ ...current, error: '' }))}
+              />
               <Card className={classes.card}>
                 <CardHeader
                   title={<TextField

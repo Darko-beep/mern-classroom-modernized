@@ -1,11 +1,18 @@
 import { z } from 'zod'
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier')
+const contactPhone = z.string().trim().max(32).refine((value) => (
+  value.length === 0 ||
+  (/^[+()\d\s.-]+$/.test(value) && value.replace(/\D/g, '').length >= 7)
+), 'Enter a valid phone number')
+const profileAbout = z.string().trim().max(500)
 
 export const signUpSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(254),
-  password: z.string().min(6).max(1024)
+  password: z.string().min(6).max(1024),
+  phone: contactPhone.optional(),
+  about: profileAbout.optional()
 })
 
 export const signInSchema = z.object({
@@ -13,10 +20,21 @@ export const signInSchema = z.object({
   password: z.string().min(1).max(1024)
 })
 
+export const passwordResetRequestSchema = z.object({
+  email: z.string().trim().email().max(254)
+})
+
+export const passwordResetSchema = z.object({
+  token: z.string().min(32).max(256),
+  password: z.string().min(6).max(1024)
+})
+
 export const profileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
   email: z.string().trim().email().max(254).optional(),
-  password: z.string().min(6).max(1024).optional()
+  password: z.string().min(6).max(1024).optional(),
+  phone: contactPhone.optional(),
+  about: profileAbout.optional()
 }).refine((profile) => Object.keys(profile).length > 0, 'At least one profile field is required')
 
 export const educatorRoleSchema = z.object({
@@ -133,6 +151,8 @@ export const liveClassAttendanceEventSchema = z.object({
 
 export type SignUpInput = z.infer<typeof signUpSchema>
 export type SignInInput = z.infer<typeof signInSchema>
+export type PasswordResetRequestInput = z.infer<typeof passwordResetRequestSchema>
+export type PasswordResetInput = z.infer<typeof passwordResetSchema>
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>
 export type LessonInput = z.infer<typeof lessonSchema>
 export type ActivityCreateInput = z.infer<typeof activityCreateSchema>

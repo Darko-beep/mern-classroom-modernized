@@ -11,10 +11,12 @@ import DialogTitle from '@material-ui/core/DialogTitle'
 import auth from './../auth/auth-helper'
 import {remove} from './api-user.js'
 import {Redirect} from 'react-router-dom'
+import Notification from '../core/Notification'
 
 export default function DeleteUser(props) {
   const [open, setOpen] = useState(false)
   const [redirect, setRedirect] = useState(false)
+  const [error, setError] = useState('')
 
   const jwt = auth.isAuthenticated()
   const clickButton = () => {
@@ -25,10 +27,9 @@ export default function DeleteUser(props) {
       userId: props.userId
     }, {t: jwt.token}).then((data) => {
       if (data && data.error) {
-        console.log(data.error)
+      setError(data.error)
       } else {
-        auth.clearJWT(() => console.log('deleted'))
-        setRedirect(true)
+      auth.clearJWT(() => setRedirect(true))
       }
     })
   }
@@ -40,6 +41,7 @@ export default function DeleteUser(props) {
     return <Redirect to='/'/>
   }
     return (<span>
+      <Notification message={error} onClose={() => setError('')} />
       <IconButton aria-label="Delete" onClick={clickButton} color="secondary">
         <DeleteIcon/>
       </IconButton>

@@ -39,7 +39,7 @@ describe('role-specific sign in', () => {
 
     expect(res.status).toHaveBeenCalledWith(403)
     expect(res.json).toHaveBeenCalledWith({
-      error: 'This account cannot use this sign-in portal.'
+      error: 'This account uses a different sign-in page. Choose the right one below and try again.'
     })
     expect(res.cookie).not.toHaveBeenCalled()
   })

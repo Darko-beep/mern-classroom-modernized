@@ -1,0 +1,241 @@
+html {
+  min-width: 320px;
+  background: #f5f7fb;
+}
+
+body {
+  min-width: 320px;
+  color: #172033;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(129, 140, 248, 0.08), transparent 30rem),
+    #f5f7fb;
+  font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: #4f46e5;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: #3730a3;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  color: #ffffff;
+  background: #4f46e5;
+}
+
+.MuiAppBar-root .MuiToolbar-root {
+  min-height: 68px;
+  padding-right: 24px;
+  padding-left: 24px;
+}
+
+.MuiAppBar-root.MuiAppBar-colorPrimary {
+  background-color: #172033;
+}
+
+.MuiAppBar-root .MuiButton-root {
+  min-height: 40px;
+  color: #e8ecf6;
+}
+
+.MuiAppBar-root .MuiButton-root:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.MuiAppBar-root .MuiIconButton-root {
+  color: #e8ecf6;
+}
+
+.MuiCard-root,
+.MuiPaper-root {
+  border: 1px solid #e7eaf2;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(23, 32, 51, 0.055);
+}
+
+.MuiCardHeader-title {
+  color: #172033;
+  font-weight: 700;
+}
+
+.MuiCardHeader-subheader,
+.MuiFormHelperText-root,
+.MuiTypography-colorTextSecondary {
+  color: #647087;
+}
+
+.MuiButton-root:focus-visible,
+.MuiIconButton-root:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(79, 70, 229, 0.4);
+  outline-offset: 2px;
+}
+
+.MuiButton-containedPrimary:hover,
+.MuiButton-containedSecondary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(23, 32, 51, 0.16);
+}
+
+.MuiOutlinedInput-root,
+.MuiInput-underline:before,
+.MuiInput-underline:after {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-width: 2px;
+}
+
+.MuiFormLabel-root.Mui-focused {
+  color: #4f46e5;
+}
+
+.MuiGridListTile-root {
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(23, 32, 51, 0.08);
+}
+
+.MuiGridListTile-imgFullHeight,
+.MuiGridListTile-imgFullWidth {
+  object-fit: cover;
+}
+
+.MuiGridListTileBar-root {
+  background: linear-gradient(transparent, rgba(23, 32, 51, 0.9)) !important;
+  min-height: 76px;
+}
+
+.MuiGridListTileBar-title {
+  font-weight: 650;
+}
+
+.MuiTableContainer-root {
+  border: 1px solid #e7eaf2;
+  border-radius: 12px;
+}
+
+.MuiTableCell-head {
+  color: #47536a;
+  background: #f6f7fb;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.MuiTableCell-root {
+  border-bottom-color: #edf0f5;
+}
+
+.MuiTableRow-root:last-child .MuiTableCell-root {
+  border-bottom: 0;
+}
+
+.MuiDialog-paper {
+  overflow: hidden;
+}
+
+.MuiDialogTitle-root {
+  color: #172033;
+  font-weight: 700;
+}
+
+.MuiDrawer-paper {
+  border-radius: 0;
+}
+
+.MuiListItem-root.Mui-selected,
+.MuiListItem-root.Mui-selected:hover {
+  color: #3730a3;
+  background: #eef2ff;
+}
+
+.MuiDivider-root {
+  background-color: #e7eaf2;
+}
+
+video {
+  display: block;
+  max-height: 72vh;
+  margin: 16px auto;
+  border-radius: 14px;
+  background: #111827;
+}
+
+@media (max-width: 760px) {
+  .MuiAppBar-root .MuiToolbar-root {
+    min-height: 62px;
+    padding-right: 10px;
+    padding-left: 12px;
+  }
+
+  .MuiAppBar-root .MuiToolbar-root > .MuiTypography-root {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .MuiAppBar-root .MuiToolbar-root > div:last-child {
+    right: 8px !important;
+    max-width: calc(100% - 155px);
+    overflow-x: auto;
+  }
+
+  .MuiAppBar-root .MuiButton-root {
+    min-width: 0;
+    padding: 7px 9px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .MuiGridList-root {
+    grid-template-columns: 1fr !important;
+  }
+
+  .MuiGridListTile-root {
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  .MuiTable-root {
+    min-width: 640px;
+  }
+
+  .MuiDialog-paper {
+    margin: 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  .MuiDialogContent-root {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .MuiDrawer-paper {
+    max-width: 72vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -132,7 +132,7 @@ const create = async (params, credentials, course) => {
       return await response.json()
     } catch (err) {
       console.log(err)
-      return { error: 'Unable to upload video' }
+      return { error: 'We couldn’t upload that video. Please try again or choose a smaller file.' }
     }
   }
 

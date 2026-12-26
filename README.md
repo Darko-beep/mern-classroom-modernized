@@ -61,6 +61,12 @@ For a real deployment, set strong unique values for `JITSI_JWT_SECRET`, `JICOFO_
 
 The browser uses a signed JWT in a `Secure` (in production), `SameSite=Strict`, HttpOnly cookie as its primary API credential. Mutating cookie-authenticated requests require a matching CSRF cookie and request header. The client keeps only the user profile and CSRF token in `sessionStorage`; the server still accepts bearer JWTs as a temporary compatibility path for older clients, but new sign-ins do not return tokens. Sign out is a CSRF-protected POST and clears both cookies. Existing SHA-1 password hashes are verified on successful sign-in and transparently replaced with bcrypt hashes; new and changed passwords use bcrypt.
 
+People who forget a password can choose **Forgot your password?** on any sign-in page. Reset links expire after 30 minutes, are stored as hashes, can only be used once, and resetting a password signs out existing sessions. Responses do not reveal whether an email address has an account; requests are rate-limited and each account can receive at most one link per minute. In local development, the link is printed to the server terminal. For production, configure `APP_BASE_URL` to the public HTTPS app origin and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `MAIL_FROM`, and (when required by the provider) `SMTP_USER` and `SMTP_PASS`. Password recovery stays unavailable in production until valid email settings are present. Keep SMTP credentials in deployment secrets, not source control.
+
+## Profiles and contact details
+
+Signup and profile editing support an optional phone number and a short introduction (up to 500 characters). Phone numbers are returned only when the signed-in user views their own profile; introductions are visible to signed-in users viewing a profile. Existing accounts without these fields remain valid.
+
 ## TypeScript progression
 
 Strict TypeScript is enabled for the shared Zod request contracts first. Existing JSX and server modules remain JavaScript while they are converted in small, independently type-checked slices.

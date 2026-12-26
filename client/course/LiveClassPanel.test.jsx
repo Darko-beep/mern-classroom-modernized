@@ -31,7 +31,7 @@ describe('LiveClassPanel', () => {
   it('does not offer scheduling controls to enrolled students', async () => {
     render(<LiveClassPanel courseId="course-id" isTeacher={false} />)
 
-    expect(await screen.findByText('There are no live classes scheduled for this course.')).toBeInTheDocument()
+    expect(await screen.findByText('Your teacher hasn’t scheduled a live class yet.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Schedule live class' })).not.toBeInTheDocument()
   })
 })

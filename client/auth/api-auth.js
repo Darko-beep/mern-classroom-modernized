@@ -14,7 +14,7 @@ const signin = async (user, role) => {
     })
     return await response.json()
   } catch(err) {
-    console.log(err)
+    return { error: 'We could not reach the classroom right now. Check your connection and try again.' }
   }
 }
 
@@ -27,7 +27,41 @@ const signout = async () => {
   }
 }
 
+const requestPasswordReset = async (email) => {
+  try {
+    const response = await apiFetch('/auth/password/forgot', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email })
+    })
+    return await response.json()
+  } catch (err) {
+    return { error: 'We could not reach the classroom right now. Check your connection and try again.' }
+  }
+}
+
+const resetPassword = async ({ token, password }) => {
+  try {
+    const response = await apiFetch('/auth/password/reset', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ token, password })
+    })
+    return await response.json()
+  } catch (err) {
+    return { error: 'We could not reach the classroom right now. Check your connection and try again.' }
+  }
+}
+
 export {
   signin,
-  signout
+  signout,
+  requestPasswordReset,
+  resetPassword
 }

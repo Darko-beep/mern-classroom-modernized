@@ -33,7 +33,7 @@ describe('ActivityPanel', () => {
 
     render(<ActivityPanel courseId="course-id" isTeacher />)
 
-    expect(await screen.findByText('Create course activity')).toBeInTheDocument()
+    expect(await screen.findByText('Add a quiz, exam, or assignment')).toBeInTheDocument()
     expect(screen.getByText('Optional resources')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Create activity' })).toBeInTheDocument()
   })

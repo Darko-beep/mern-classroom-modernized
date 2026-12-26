@@ -14,6 +14,7 @@ import {
 } from '@material-ui/core'
 import auth from '../auth/auth-helper'
 import { getStudies, updateEducatorRole } from './api-admin'
+import Notification from '../core/Notification'
 
 const useStyles = makeStyles((theme) => ({
   root: {
@@ -60,7 +61,7 @@ export default function AdminDashboard() {
         }
       })
       .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setError('Unable to load study overview.')
+        if (requestError.name !== 'AbortError') setError('We couldn’t load the classroom overview. Please try again.')
       })
       .finally(() => setLoading(false))
     return () => controller.abort()
@@ -82,7 +83,7 @@ export default function AdminDashboard() {
         }))
       }
     } catch (requestError) {
-      setError('Unable to update this user role.')
+      setError('We couldn’t update this person’s role. Please try again.')
     } finally {
       setSavingUserId('')
     }
@@ -90,8 +91,8 @@ export default function AdminDashboard() {
 
   return (
     <main className={classes.root}>
-      <Typography variant="h4" className={classes.title}>Admin study overview</Typography>
-      {error && <Typography color="error" role="alert" className={classes.message}>{error}</Typography>}
+      <Typography variant="h4" className={classes.title}>Classroom overview</Typography>
+      <Notification message={error} onClose={() => setError('')} />
       {loading ? (
         <div className={classes.progress}><CircularProgress aria-label="Loading study overview" /></div>
       ) : (
@@ -137,7 +138,7 @@ export default function AdminDashboard() {
 
           <Card className={classes.card}>
             <CardContent>
-              <Typography variant="h6" className={classes.title}>Learner progress ({data.enrollments.length})</Typography>
+              <Typography variant="h6" className={classes.title}>Learners and course progress ({data.enrollments.length})</Typography>
               <Table size="small" aria-label="Learner course progress">
                 <TableHead>
                   <TableRow>
@@ -167,7 +168,7 @@ export default function AdminDashboard() {
                     </TableRow>
                   ))}
                   {!data.enrollments.length && (
-                    <TableRow><TableCell colSpan={6}>No enrollments yet.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={6}>No one has enrolled in a course yet.</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>

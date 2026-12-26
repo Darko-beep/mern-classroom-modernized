@@ -25,14 +25,20 @@ import RadioButtonUncheckedIcon from '@material-ui/icons/RadioButtonUnchecked'
 import { CardContent } from '@material-ui/core'
 import ActivityPanel from '../course/ActivityPanel'
 import LiveClassPanel from '../course/LiveClassPanel'
+import Notification from '../core/Notification'
 
 
 const useStyles = makeStyles(theme => ({
     root: theme.mixins.gutters({
-        maxWidth: 800,
+          maxWidth: 1160,
         margin: 'auto',
         marginTop: theme.spacing(12),
-        marginLeft: 250
+          paddingBottom: theme.spacing(4),
+          [theme.breakpoints.down('sm')]: {
+            marginLeft: 0,
+            paddingLeft: theme.spacing(2),
+            paddingRight: theme.spacing(2)
+          }
       }),
       heading: {
         marginBottom: theme.spacing(3),
@@ -43,7 +49,10 @@ const useStyles = makeStyles(theme => ({
     marginBottom: 20
   },
   card: {
-    padding:'24px 40px 20px'
+    padding:'24px 32px 28px',
+    [theme.breakpoints.down('xs')]: {
+      padding: '12px 14px 18px'
+    }
   },
   subheading: {
     margin: '10px',
@@ -89,7 +98,12 @@ const useStyles = makeStyles(theme => ({
   },
   drawerPaper: {
     width: 240,
-    backgroundColor: '#616161'
+    backgroundColor: '#ffffff',
+    borderRight: '1px solid #e5e9f2',
+    boxShadow: '8px 0 24px rgba(23, 32, 51, 0.04)',
+    [theme.breakpoints.down('sm')]: {
+      width: 220
+    }
   },
   content: {
     flexGrow: 1,
@@ -97,7 +111,7 @@ const useStyles = makeStyles(theme => ({
   },
   toolbar: theme.mixins.toolbar,
   selectedDrawer: {
-      backgroundColor: '#e9e3df'
+      backgroundColor: '#eef2ff'
   },
   unselected: {
       backgroundColor: '#ffffff'
@@ -110,9 +124,9 @@ const useStyles = makeStyles(theme => ({
   },
   progress: {
       textAlign: 'center',
-      color: '#dfdfdf',
+      color: '#647087',
       '& span':{
-        color: '#fffde7',
+        color: '#4f46e5',
         fontSize: '1.15em'
       }
     },
@@ -186,6 +200,10 @@ export default function Enrollment ({match}) {
           : '/api/courses/defaultphoto'
     return (
         <div className={classes.root}>
+      <Notification
+        message={values.error}
+        onClose={() => setValues((current) => ({ ...current, error: '' }))}
+      />
       <Drawer
         className={classes.drawer}
         variant="permanent"

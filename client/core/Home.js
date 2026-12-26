@@ -9,19 +9,39 @@ import auth from './../auth/auth-helper'
 import Courses from './../course/Courses'
 import Enrollments from '../enrollment/Enrollments'
 import {accountRole} from '../auth/account-role'
+import Notification from './Notification'
 
 
 const useStyles = makeStyles(theme => ({
-  card: {
-    width:'90%',
-    margin: 'auto',
-    marginTop: 20,
-    marginBottom: theme.spacing(2),
-    padding: 20,
-    backgroundColor: '#ffffff' 
-  },
   extraTop: {
-    marginTop: theme.spacing(12)
+    maxWidth: 1240,
+    margin: '0 auto',
+    padding: `${theme.spacing(13)}px ${theme.spacing(3)}px ${theme.spacing(5)}px`,
+    [theme.breakpoints.down('xs')]: {
+      padding: `${theme.spacing(11)}px ${theme.spacing(2)}px ${theme.spacing(3)}px`
+    }
+  },
+  welcome: {
+    marginBottom: theme.spacing(3),
+    padding: `${theme.spacing(3)}px ${theme.spacing(3.5)}px`,
+    borderRadius: 20,
+    color: '#ffffff',
+    background: 'linear-gradient(120deg, #312e81 0%, #4f46e5 58%, #087f72 130%)',
+    boxShadow: '0 16px 35px rgba(49, 46, 129, 0.18)'
+  },
+  welcomeTitle: {
+    marginBottom: theme.spacing(0.75)
+  },
+  welcomeText: {
+    maxWidth: 620,
+    color: 'rgba(255, 255, 255, 0.82)'
+  },
+  card: {
+    width: '100%',
+    margin: '0 0 24px',
+    marginBottom: theme.spacing(2),
+    padding: `${theme.spacing(2.5)}px ${theme.spacing(3)}px`,
+    backgroundColor: '#ffffff'
   },
   title: {
     padding:`${theme.spacing(3)}px ${theme.spacing(2.5)}px ${theme.spacing(2)}px`,
@@ -53,14 +73,14 @@ const useStyles = makeStyles(theme => ({
     margin: '0 10px'
   },
   enrolledCard: {
-    backgroundColor: '#616161',
+    backgroundColor: '#ffffff'
   },
   divider: {
     marginBottom: 16,
     backgroundColor: 'rgb(157, 157, 157)'
   },
   noTitle: {
-    color: 'lightgrey',
+    color: theme.palette.text.secondary,
     marginBottom: 12,
     marginLeft: 8
   }
@@ -71,6 +91,7 @@ export default function Home(){
   const jwt = auth.isAuthenticated()
   const [courses, setCourses] = useState([])
   const [enrolled, setEnrolled] = useState([])
+  const [error, setError] = useState('')
   useEffect(() => {
     if (!jwt || accountRole(jwt.user) !== 'student') {
       setEnrolled([])
@@ -80,7 +101,7 @@ export default function Home(){
     const signal = abortController.signal
     listEnrolled({t: jwt.token}, signal).then((data) => {
       if (data.error) {
-        console.log(data.error)
+        setError(data.error)
       } else {
         setEnrolled(data)
       }
@@ -94,7 +115,7 @@ export default function Home(){
     const signal = abortController.signal
     listPublished(signal).then((data) => {
       if (data.error) {
-        console.log(data.error)
+        setError(data.error)
       } else {
         setCourses(data)
       }
@@ -103,25 +124,34 @@ export default function Home(){
       abortController.abort()
     }
   }, [])
-    return (<div className={classes.extraTop}>
+    return (<main className={classes.extraTop}>
+      <Notification message={error} onClose={() => setError('')} />
+      <section className={classes.welcome}>
+        <Typography variant="h4" component="h1" className={classes.welcomeTitle}>
+          Learning starts here
+        </Typography>
+        <Typography variant="body1" className={classes.welcomeText}>
+          Find a course, pick up where you left off, and keep making progress.
+        </Typography>
+      </section>
       {auth.isAuthenticated() && accountRole(auth.isAuthenticated().user) === 'student' && (
       <Card className={`${classes.card} ${classes.enrolledCard}`}>
         <Typography variant="h6" component="h2" className={classes.enrolledTitle}>
             Courses you are enrolled in
         </Typography>
         {enrolled.length != 0 ? (<Enrollments enrollments={enrolled}/>)
-                             : (<Typography variant="body1" className={classes.noTitle}>No courses.</Typography>)
+                             : (<Typography variant="body1" className={classes.noTitle}>You’re not enrolled in any courses yet. Browse the catalog to find one to join.</Typography>)
         }
       </Card>
       )}
       <Card className={classes.card}>
         <Typography variant="h5" component="h2">
-            All Courses
+            Explore courses
         </Typography>
         {(courses.length != 0 && courses.length != enrolled.length) ? (<Courses courses={courses} common={enrolled}/>) 
-                             : (<Typography variant="body1" className={classes.noTitle}>No new courses.</Typography>)
+                             : (<Typography variant="body1" className={classes.noTitle}>You’re all caught up. New courses will show up here.</Typography>)
         }
       </Card>
-    </div>
+    </main>
     )
 }

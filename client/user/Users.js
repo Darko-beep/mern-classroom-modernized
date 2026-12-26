@@ -13,6 +13,7 @@ import ArrowForward from '@material-ui/icons/ArrowForward'
 import Person from '@material-ui/icons/Person'
 import {Link} from 'react-router-dom'
 import {list} from './api-user.js'
+import Notification from '../core/Notification'
 
 const useStyles = makeStyles(theme => ({
   root: theme.mixins.gutters({
@@ -29,6 +30,7 @@ const useStyles = makeStyles(theme => ({
 export default function Users() { 
   const classes = useStyles()
   const [users, setUsers] = useState([])
+  const [error, setError] = useState('')
 
   useEffect(() => {
     const abortController = new AbortController()
@@ -36,7 +38,7 @@ export default function Users() {
 
     list(signal).then((data) => {
       if (data && data.error) {
-        console.log(data.error)
+        setError(data.error)
       } else {
         setUsers(data)
       }
@@ -49,6 +51,8 @@ export default function Users() {
 
 
     return (
+      <>
+      <Notification message={error} onClose={() => setError('')} />
       <Paper className={classes.root} elevation={4}>
         <Typography variant="h6" className={classes.title}>
           All Users
@@ -74,5 +78,6 @@ export default function Users() {
              }
         </List>
       </Paper>
+      </>
     )
 }

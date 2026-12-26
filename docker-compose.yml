@@ -9,6 +9,13 @@ services:
       PORT: 3000
       JWT_SECRET: ${JWT_SECRET:-development-only-change-me}
       ADMIN_USER_ID: ${ADMIN_USER_ID:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:5173}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       MONGODB_URI: mongodb://mongo:27017/mernproject
       MEDIA_STORAGE_DIR: /app/data/media
       MAX_VIDEO_UPLOAD_BYTES: ${MAX_VIDEO_UPLOAD_BYTES:-262144000}
