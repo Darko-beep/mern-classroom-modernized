@@ -41,7 +41,7 @@ export default function JitsiMeeting({ liveClassId, meeting, trackAttendance, on
     let heartbeatTimer
 
     const report = async (event) => {
-      const result = await reportLiveClassAttendance(liveClassId, event)
+      const result = await reportLiveClassAttendance(liveClassId, event, meeting.attendanceToken)
       if (result && result.error && !cancelled) setError(result.error)
       return result
     }

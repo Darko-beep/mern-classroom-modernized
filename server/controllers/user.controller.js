@@ -1,5 +1,8 @@
 import User from '../models/user.model'
 import errorHandler from './../helpers/dbErrorHandler'
+import Course from '../models/course.model'
+import Enrollment from '../models/enrollment.model'
+import { cleanupCourse } from '../services/course-cleanup'
 
 const create = async (req, res) => {
   try {
@@ -95,7 +98,11 @@ const update = async (req, res) => {
 const remove = async (req, res) => {
   try {
     let user = req.profile
-    let deletedUser = await user.remove()
+    const courses = await Course.find({ instructor: user._id }).select('_id')
+    await Promise.all(courses.map((course) => cleanupCourse(course._id)))
+    await Enrollment.deleteMany({ student: user._id })
+    await user.deleteOne()
+    let deletedUser = user
     const safeUser = deletedUser.toObject()
     delete safeUser.hashed_password
     delete safeUser.salt

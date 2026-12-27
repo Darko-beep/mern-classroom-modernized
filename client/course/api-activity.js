@@ -45,3 +45,15 @@ export const gradeSubmission = (activityId, submissionId, credentials, grade) =>
   credentials,
   { method: 'PUT', body: JSON.stringify(grade) }
 )
+
+export const updateActivity = (activityId, credentials, update) => request(
+  `/api/activities/${activityId}`,
+  credentials,
+  { method: 'PUT', body: JSON.stringify(update) }
+)
+
+export const deleteActivity = (activityId, credentials) => request(
+  `/api/activities/${activityId}`,
+  credentials,
+  { method: 'DELETE' }
+)

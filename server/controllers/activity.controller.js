@@ -144,6 +144,9 @@ const submit = async (req, res, next) => {
   if (existing && existing.gradedAt) {
     return res.status(409).json({ error: 'This submission has already been graded' })
   }
+  if (existing && activity.kind !== 'assignment') {
+    return res.status(409).json({ error: 'You have already submitted this assessment' })
+  }
   const questionIds = new Set(activity.questions.map((question) => question._id.toString()))
   const answerIds = req.body.answers.map((answer) => answer.questionId)
   if (answerIds.some((questionId) => !questionIds.has(questionId)) ||
@@ -178,11 +181,18 @@ const submit = async (req, res, next) => {
         )) ? 1 : 0)
       ), 0) / activity.questions.length * 100)
     }
-    const submission = await ActivitySubmission.findOneAndUpdate(
-      { activity: activity._id, student: req.auth._id },
-      update,
-      { new: true, upsert: true, runValidators: true }
-    )
+    const submission = activity.kind === 'assignment'
+      ? await ActivitySubmission.findOneAndUpdate(
+        { activity: activity._id, student: req.auth._id, gradedAt: { $exists: false } },
+        update,
+        { new: true, upsert: true, runValidators: true }
+      )
+      : await ActivitySubmission.create({
+        activity: activity._id,
+        student: req.auth._id,
+        ...update.$set,
+        gradedAt: new Date()
+      })
     return res.status(200).json({
       _id: submission._id,
       answers: submission.answers,
@@ -192,6 +202,9 @@ const submit = async (req, res, next) => {
       gradedAt: submission.gradedAt
     })
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ error: 'This submission has already been received or graded' })
+    }
     return next(err)
   }
 }
@@ -250,6 +263,40 @@ const gradeSubmission = async (req, res, next) => {
   }
 }
 
+const update = async (req, res, next) => {
+  if (!canManage(req.activity, req.auth._id)) {
+    return res.status(403).json({ error: 'Only the course teacher can edit this activity' })
+  }
+  try {
+    const fields = { ...req.body }
+    if (fields.dueAt !== undefined) {
+      fields.dueAt = fields.dueAt ? new Date(fields.dueAt) : undefined
+    }
+    fields.updated = new Date()
+    await Activity.findByIdAndUpdate(req.activity._id, fields, {
+      runValidators: true,
+      new: true
+    })
+    const activity = await Activity.findById(req.activity._id)
+    return res.json(toClientActivity(activity, true))
+  } catch (err) {
+    return next(err)
+  }
+}
+
+const remove = async (req, res, next) => {
+  if (!canManage(req.activity, req.auth._id)) {
+    return res.status(403).json({ error: 'Only the course teacher can delete this activity' })
+  }
+  try {
+    await ActivitySubmission.deleteMany({ activity: req.activity._id })
+    await Activity.findByIdAndDelete(req.activity._id)
+    return res.json({ message: 'Activity deleted' })
+  } catch (err) {
+    return next(err)
+  }
+}
+
 export default {
   loadActivity,
   loadCourse,
@@ -259,5 +306,7 @@ export default {
   submit,
   ownSubmission,
   listSubmissions,
-  gradeSubmission
+  gradeSubmission,
+  update,
+  remove
 }

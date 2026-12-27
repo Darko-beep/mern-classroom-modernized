@@ -1,6 +1,8 @@
 import { defineConfig, transformWithEsbuild } from 'vite'
 import react from '@vitejs/plugin-react'
 
+process.env.JWT_SECRET ||= 'vitest-only-secret-with-at-least-32-characters'
+
 const jsxInClientJavaScript = {
   name: 'jsx-in-client-javascript',
   enforce: 'pre',

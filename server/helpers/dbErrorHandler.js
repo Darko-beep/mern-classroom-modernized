@@ -4,22 +4,17 @@
  * Get unique error field name
  */
 const getUniqueErrorMessage = (err) => {
-    let output
-    try {
-        let fieldName = err.message.substring(err.message.lastIndexOf('.$') + 2, err.message.lastIndexOf('_1'))
-        output = fieldName.charAt(0).toUpperCase() + fieldName.slice(1) + ' already exists'
-    } catch (ex) {
-        output = 'Unique field already exists'
-    }
-
-    return output
+    const fieldName = Object.keys(err.keyValue || err.keyPattern || {})[0]
+    return fieldName
+        ? fieldName.charAt(0).toUpperCase() + fieldName.slice(1) + ' already exists'
+        : 'A record with these details already exists'
 }
 
 /**
  * Get the error message from error object
  */
 const getErrorMessage = (err) => {
-    let message = ''
+    let message = 'Something went wrong'
 
     if (err.code) {
         switch (err.code) {

@@ -22,7 +22,7 @@
     "dev:server": "nodemon",
     "dev:client": "vite --host 0.0.0.0",
     "development": "npm run dev",
-    "build:client": "vite build",
+    "build:client": "vite build --outDir dist/client",
     "build:server": "babel server --out-dir dist/server --extensions .js,.ts --ignore \"**/*.test.js\" && babel config --out-dir dist/config --extensions .js,.ts && babel shared --out-dir dist/shared --extensions .js,.ts",
     "build": "yarn build:client && yarn build:server",
     "start": "node ./dist/server/server.js",
@@ -31,8 +31,8 @@
     "typecheck": "tsc --noEmit"
   },
   "engines": {
-    "node": ">=18",
-    "npm": ">=9"
+    "node": ">=20.19",
+    "npm": ">=10"
   },
   "devDependencies": {
     "@babel/cli": "^7.26.4",
@@ -57,9 +57,8 @@
     "@material-ui/core": "^4.12.4",
     "@material-ui/icons": "^4.11.3",
     "bcryptjs": "^3.0.2",
-    "compression": "1.7.4",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
-    "cors": "2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-jwt": "^8.5.1",
@@ -68,12 +67,17 @@
     "helmet": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
-    "mongoose": "^6.13.8",
-    "nodemailer": "^7.0.11",
+    "mongoose": "^9.13.6",
+    "nodemailer": "^10.0.6",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "react-router": "^5.3.4",
     "react-router-dom": "^5.3.4",
-    "zod": "^3.24.2"
+    "zod": "^4.6.6"
+  },
+  "resolutions": {
+    "express/path-to-regexp": "0.1.13",
+    "react-router/path-to-regexp": "1.9.0",
+    "@babel/runtime": "7.26.10"
   }
 }

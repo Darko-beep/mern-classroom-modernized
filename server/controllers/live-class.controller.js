@@ -111,12 +111,21 @@ const join = async (req, res, next) => {
       algorithm: 'HS256',
       expiresIn: '2h'
     })
+    const attendanceToken = jwt.sign({
+      liveClassId: req.liveClass._id.toString(),
+      userId: req.auth._id.toString(),
+      purpose: 'live-class-attendance'
+    }, config.jwtSecret, {
+      algorithm: 'HS256',
+      expiresIn: '2h'
+    })
     return res.json({
       baseUrl: config.jitsiBaseUrl,
       room: req.liveClass.room,
       token,
       displayName: user.name,
-      email: user.email
+      email: user.email,
+      attendanceToken
     })
   } catch (error) {
     return next(error)
@@ -127,6 +136,29 @@ const recordAttendance = async (req, res, next) => {
   try {
     if (!await canAccessCourse(req.liveClass.course, req)) {
       return res.status(404).json({ error: 'Live class not found' })
+    }
+    if (!req.body.attendanceToken) {
+      return res.status(403).json({ error: 'Join the live class before reporting attendance' })
+    }
+    let attendanceClaim
+    try {
+      attendanceClaim = jwt.verify(req.body.attendanceToken, config.jwtSecret, {
+        algorithms: ['HS256']
+      })
+    } catch (error) {
+      return res.status(403).json({ error: 'Your live class session has expired. Join again.' })
+    }
+    if (attendanceClaim.purpose !== 'live-class-attendance' ||
+        attendanceClaim.liveClassId !== req.liveClass._id.toString() ||
+        attendanceClaim.userId !== req.auth._id.toString()) {
+      return res.status(403).json({ error: 'This attendance session belongs to another live class or account' })
+    }
+    const isOwner = isCourseOwner(req.liveClass.course, req.auth._id)
+    const nowMs = Date.now()
+    const startsAt = req.liveClass.startsAt.getTime()
+    const endsAt = startsAt + req.liveClass.durationMinutes * 60 * 1000
+    if (!isOwner && (nowMs < startsAt - 15 * 60 * 1000 || nowMs > endsAt + 30 * 60 * 1000)) {
+      return res.status(403).json({ error: 'This live class is outside its join window' })
     }
     const now = new Date()
     let attendance = await LiveClassAttendance.findOne({
@@ -229,11 +261,47 @@ const listAttendance = async (req, res, next) => {
   }
 }
 
+const update = async (req, res, next) => {
+  try {
+    if (!isCourseOwner(req.liveClass.course, req.auth._id)) {
+      return res.status(403).json({ error: 'Only the course teacher can edit this live class' })
+    }
+    req.liveClass.title = req.body.title
+    req.liveClass.startsAt = new Date(req.body.startsAt)
+    req.liveClass.durationMinutes = req.body.durationMinutes
+    await req.liveClass.save()
+    return res.json({
+      _id: req.liveClass._id,
+      title: req.liveClass.title,
+      startsAt: req.liveClass.startsAt,
+      durationMinutes: req.liveClass.durationMinutes,
+      created: req.liveClass.created
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+const remove = async (req, res, next) => {
+  try {
+    if (!isCourseOwner(req.liveClass.course, req.auth._id)) {
+      return res.status(403).json({ error: 'Only the course teacher can delete this live class' })
+    }
+    await LiveClassAttendance.deleteMany({ liveClass: req.liveClass._id })
+    await LiveClass.findByIdAndDelete(req.liveClass._id)
+    return res.json({ message: 'Live class deleted' })
+  } catch (error) {
+    return next(error)
+  }
+}
+
 export default {
   loadLiveClass,
   list,
   create,
   join,
   recordAttendance,
-  listAttendance
+  listAttendance,
+  update,
+  remove
 }

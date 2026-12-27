@@ -12,7 +12,9 @@ import {
   createLiveClass,
   getLiveClassJoinToken,
   listLiveClassAttendance,
-  listLiveClasses
+  listLiveClasses,
+  updateLiveClass,
+  deleteLiveClass
 } from './api-live-class'
 import JitsiMeeting from './JitsiMeeting'
 import Notification from '../core/Notification'
@@ -119,6 +121,31 @@ export default function LiveClassPanel({ courseId, isTeacher }) {
     setActiveMeeting({ liveClassId: liveClass._id, meeting: result })
   }
 
+  const editLiveClass = async (liveClass) => {
+    const nextTitle = window.prompt('Live class title', liveClass.title)
+    if (!nextTitle || nextTitle.trim() === liveClass.title) return
+    const result = await updateLiveClass(liveClass._id, {
+      title: nextTitle.trim(),
+      startsAt: new Date(liveClass.startsAt).toISOString(),
+      durationMinutes: liveClass.durationMinutes
+    })
+    if (result.error) {
+      setError(result.error)
+      return
+    }
+    setClasses((current) => current.map((item) => item._id === result._id ? { ...item, ...result } : item))
+  }
+
+  const removeLiveClass = async (liveClass) => {
+    if (!window.confirm(`Delete "${liveClass.title}" and its attendance records?`)) return
+    const result = await deleteLiveClass(liveClass._id)
+    if (result.error) {
+      setError(result.error)
+      return
+    }
+    setClasses((current) => current.filter((item) => item._id !== liveClass._id))
+  }
+
   return (
     <Card style={{ marginTop: 24 }}>
       <CardContent>
@@ -178,6 +205,8 @@ export default function LiveClassPanel({ courseId, isTeacher }) {
             </Button>
             {isTeacher && (
               <div style={{ marginTop: 12 }}>
+                <Button size="small" onClick={() => editLiveClass(liveClass)}>Edit title</Button>
+                <Button size="small" color="secondary" onClick={() => removeLiveClass(liveClass)}>Delete</Button>
                 <Typography variant="subtitle2">Attendance</Typography>
                 {(attendance[liveClass._id] || []).length === 0
                   ? <Typography variant="body2" color="textSecondary">No enrolled students have joined.</Typography>

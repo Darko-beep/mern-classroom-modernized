@@ -14,4 +14,6 @@ const EnrollmentSchema = new mongoose.Schema({
   completed: Date
 })
 
+EnrollmentSchema.index({ course: 1, student: 1 }, { unique: true })
+
 export default mongoose.model('Enrollment', EnrollmentSchema)

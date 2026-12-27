@@ -22,7 +22,9 @@ import {
   listActivities,
   listSubmissions,
   readSubmission,
-  submitActivity
+  submitActivity,
+  updateActivity,
+  deleteActivity
 } from './api-activity'
 
 const blankQuestion = (kind) => ({
@@ -232,6 +234,31 @@ export default function ActivityPanel({ courseId, isTeacher }) {
     })
   }
 
+  const editActivity = async (activity) => {
+    const nextTitle = window.prompt('Activity title', activity.title)
+    if (!nextTitle || nextTitle.trim() === activity.title) return
+    setError('')
+    const result = await updateActivity(activity._id, { t: credentials.token }, {
+      title: nextTitle.trim()
+    })
+    if (result.error) {
+      setError(result.error)
+      return
+    }
+    setActivities((current) => current.map((item) => item._id === result._id ? result : item))
+  }
+
+  const removeActivity = async (activity) => {
+    if (!window.confirm(`Delete "${activity.title}" and all of its submissions?`)) return
+    setError('')
+    const result = await deleteActivity(activity._id, { t: credentials.token })
+    if (result.error) {
+      setError(result.error)
+      return
+    }
+    setActivities((current) => current.filter((item) => item._id !== activity._id))
+  }
+
   return (
     <section className={classes.section} aria-label="Course activities">
       <Typography variant="h5" gutterBottom>
@@ -400,6 +427,12 @@ export default function ActivityPanel({ courseId, isTeacher }) {
           <Card key={activity._id} className={classes.card}>
             <CardContent>
               <Typography variant="h6">{activity.title} ({activity.kind})</Typography>
+              {isTeacher && (
+                <div>
+                  <Button size="small" onClick={() => editActivity(activity)}>Edit title</Button>
+                  <Button size="small" color="secondary" onClick={() => removeActivity(activity)}>Delete</Button>
+                </div>
+              )}
               <Typography variant="body2">Due: {formatDate(activity.dueAt)}</Typography>
               {activity.instructions && <Typography className={classes.nested}>{activity.instructions}</Typography>}
               <ResourceLinks resources={activity.resources || []} />
@@ -420,7 +453,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
                         onChange={(event) => setAnswer(activity, question._id, event.target.value)}
                       />
                     ) : (
-                      <FormControl component="fieldset">
+                      <FormControl component="fieldset" disabled={Boolean(submission)}>
                         <FormLabel component="legend">Choose an answer</FormLabel>
                         <RadioGroup
                           value={currentAnswer}
@@ -492,7 +525,7 @@ export default function ActivityPanel({ courseId, isTeacher }) {
                     className={classes.action}
                     variant="contained"
                     color="primary"
-                    disabled={saving || Boolean(submission?.gradedAt)}
+                    disabled={saving || Boolean(submission && (activity.kind !== 'assignment' || submission.gradedAt))}
                     onClick={() => sendSubmission(activity)}
                   >
                     {saving ? 'Sending…' : submission ? 'Update submission' : 'Send work'}

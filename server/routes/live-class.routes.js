@@ -37,6 +37,17 @@ router.get(
   '/api/live-classes/:liveClassId/join',
   liveClassCtrl.join
 )
+router.put(
+  '/api/live-classes/:liveClassId',
+  requireRole('teacher'),
+  validate(liveClassCreateSchema),
+  liveClassCtrl.update
+)
+router.delete(
+  '/api/live-classes/:liveClassId',
+  requireRole('teacher'),
+  liveClassCtrl.remove
+)
 router.post(
   '/api/live-classes/:liveClassId/attendance',
   requireRole('student'),

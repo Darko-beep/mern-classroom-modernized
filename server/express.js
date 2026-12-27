@@ -2,7 +2,6 @@ import express from 'express'
 import path from 'path'
 import cookieParser from 'cookie-parser'
 import compress from 'compression'
-import cors from 'cors'
 import helmet from 'helmet'
 import userRoutes from './routes/user.routes'
 import authRoutes from './routes/auth.routes'
@@ -34,8 +33,6 @@ app.use(helmet({
     }
   }
 }))
-// enable CORS - Cross Origin Resource Sharing
-app.use(cors())
 app.get('/health', (req, res) => res.json({ status: 'ok' }))
 
 app.use('/api', csrfProtection)
@@ -50,7 +47,7 @@ app.use('/', adminRoutes)
 app.use('/', activityRoutes)
 app.use('/', liveClassRoutes)
 
-const clientBuildPath = path.join(CURRENT_WORKING_DIR, 'dist')
+const clientBuildPath = path.join(CURRENT_WORKING_DIR, 'dist', 'client')
 app.use(express.static(clientBuildPath))
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/') || req.path.startsWith('/auth/')) {

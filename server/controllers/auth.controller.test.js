@@ -6,6 +6,8 @@ vi.mock('../models/user.model', () => ({
 
 import User from '../models/user.model'
 import authCtrl from './auth.controller'
+import jwt from 'jsonwebtoken'
+import config from '../../config/config'
 
 const responseMock = () => {
   const response = {
@@ -67,6 +69,8 @@ describe('role-specific sign in', () => {
       path: '/'
     })
     expect(res.cookie.mock.calls[1][0]).toBe('csrfToken')
+    const payload = jwt.verify(res.cookie.mock.calls[0][1], config.jwtSecret)
+    expect(payload.exp - payload.iat).toBe(24 * 60 * 60)
     expect(res.json.mock.calls[0][0]).toMatchObject({
       user: { role: 'student', email: 'student@example.com' }
     })

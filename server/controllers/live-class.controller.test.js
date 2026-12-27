@@ -11,7 +11,7 @@ vi.mock('../models/user.model', () => ({
   default: { findById: vi.fn() }
 }))
 vi.mock('jsonwebtoken', () => ({
-  default: { sign: vi.fn() }
+  default: { sign: vi.fn(), verify: vi.fn() }
 }))
 
 import Enrollment from '../models/enrollment.model'
@@ -82,6 +82,11 @@ describe('live class access and attendance', () => {
   })
 
   it('stores elapsed time when an enrolled student leaves a live class', async () => {
+    jwt.verify.mockReturnValue({
+      purpose: 'live-class-attendance',
+      liveClassId: 'live-class-id',
+      userId: 'student-id'
+    })
     Enrollment.exists.mockResolvedValue({ _id: 'enrollment-id' })
     const attendance = {
       active: true,
@@ -96,7 +101,7 @@ describe('live class access and attendance', () => {
       liveClass: classFor('student'),
       auth: { _id: 'student-id' },
       accountRole: 'student',
-      body: { event: 'left' }
+      body: { event: 'left', attendanceToken: 'a'.repeat(64) }
     }, res, vi.fn())
 
     expect(attendance.durationSeconds).toBeGreaterThanOrEqual(76)

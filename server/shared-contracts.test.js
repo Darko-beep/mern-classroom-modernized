@@ -27,6 +27,16 @@ describe('course request contracts', () => {
     }).success).toBe(false)
   })
 
+  it('normalizes account email addresses for signup and profile edits', () => {
+    expect(signUpSchema.parse({
+      name: 'Student',
+      email: ' Student@EXAMPLE.com ',
+      password: 'classroom-pass'
+    }).email).toBe('student@example.com')
+    expect(profileUpdateSchema.parse({ email: ' Student@EXAMPLE.com ' }).email)
+      .toBe('student@example.com')
+  })
+
   it('allows a new course to use the model default for unpublished status', () => {
     expect(courseCreateFieldsSchema.safeParse({
       name: 'Intro to MERN',

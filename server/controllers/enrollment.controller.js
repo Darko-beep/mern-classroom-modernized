@@ -14,6 +14,19 @@ const create = async (req, res) => {
     let result = await enrollment.save()
     return res.status(200).json(result)
   } catch (err) {
+    if (err.code === 11000) {
+      try {
+        const existing = await Enrollment.findOne({
+          course: req.course._id,
+          student: req.auth._id
+        })
+        if (existing) return res.status(200).json(existing)
+      } catch (lookupError) {
+        console.error('Could not retrieve existing enrollment:', lookupError)
+        return res.status(500).json({ error: 'Could not retrieve enrollment' })
+      }
+      return res.status(409).json({ error: 'Already enrolled in this course' })
+    }
     return res.status(400).json({
       error: errorHandler.getErrorMessage(err)
     })
@@ -26,7 +39,10 @@ const create = async (req, res) => {
 const enrollmentByID = async (req, res, next, id) => {
   try {
     let enrollment = await Enrollment.findById(id)
-                                    .populate({path: 'course', populate:{ path: 'instructor'}})
+                                    .populate({
+                                      path: 'course',
+                                      populate: { path: 'instructor', select: '_id name' }
+                                    })
                                     .populate('student', '_id name')
     if (!enrollment)
       return res.status('400').json({
@@ -41,8 +57,33 @@ const enrollmentByID = async (req, res, next, id) => {
   }
 }
 
-const read = (req, res) => {
-  return res.json(req.enrollment)
+const read = async (req, res) => {
+  try {
+    const enrollment = req.enrollment
+    if (!enrollment.course) {
+      return res.status(404).json({ error: 'Course no longer exists' })
+    }
+    const lessons = enrollment.course.lessons || []
+    const existing = new Set(enrollment.lessonStatus.map((status) => status.lesson.toString()))
+    const missing = lessons.filter((lesson) => !existing.has(lesson._id.toString()))
+    for (const lesson of missing) {
+      await Enrollment.updateOne(
+        { _id: enrollment._id, 'lessonStatus.lesson': { $ne: lesson._id } },
+        { $push: { lessonStatus: { lesson: lesson._id, complete: false } } }
+      )
+    }
+    const progress = missing.length
+      ? (await Enrollment.findById(enrollment._id).select('lessonStatus')).lessonStatus
+      : enrollment.lessonStatus
+    const byLesson = new Map(progress.map((status) => [status.lesson.toString(), status]))
+    const result = enrollment.toObject()
+    result.lessonStatus = lessons.map((lesson) => byLesson.get(lesson._id.toString()))
+      .filter(Boolean)
+    return res.json(result)
+  } catch (err) {
+    console.error('Could not load enrollment progress:', err)
+    return res.status(500).json({ error: 'Could not load enrollment progress' })
+  }
 }
 
 const complete = async (req, res) => {
@@ -50,14 +91,17 @@ const complete = async (req, res) => {
   const targetLesson = lessonStatus.find(
     (status) => status._id.toString() === req.body.lessonStatusId
   )
-  if (!targetLesson) {
+  const activeLessons = req.enrollment.course && req.enrollment.course.lessons
+  if (!targetLesson || !activeLessons ||
+      !activeLessons.some((lesson) => lesson._id.toString() === targetLesson.lesson.toString())) {
     return res.status(404).json({ error: 'Lesson progress not found' })
   }
-  const courseCompleted = lessonStatus.every((status) => (
-    status._id.toString() === req.body.lessonStatusId
+  const courseCompleted = Boolean(activeLessons && activeLessons.length) && activeLessons.every((lesson) => {
+    const status = lessonStatus.find((item) => item.lesson.toString() === lesson._id.toString())
+    return status && (status._id.toString() === req.body.lessonStatusId
       ? req.body.complete
-      : status.complete
-  ))
+      : status.complete)
+  })
   const updatedData = {
     'lessonStatus.$.complete': req.body.complete,
     updated: Date.now()
@@ -87,7 +131,7 @@ const complete = async (req, res) => {
 const remove = async (req, res) => {
   try {
     let enrollment = req.enrollment
-    let deletedEnrollment = await enrollment.remove()
+    let deletedEnrollment = await enrollment.deleteOne()
     res.json(deletedEnrollment)
   } catch (err) {
     return res.status(400).json({
@@ -146,6 +190,12 @@ const findEnrollment = async (req, res, next) => {
 
 const enrollmentStats = async (req, res) => {
   try {
+    const instructorId = req.course.instructor && req.course.instructor._id
+    const isInstructor = req.auth && instructorId &&
+      instructorId.toString() === req.auth._id.toString()
+    if (!req.course.published && !isInstructor) {
+      return res.status(404).json({ error: 'Course not found' })
+    }
     let stats = {}
     stats.totalEnrolled = await Enrollment.find({course:req.course._id}).countDocuments()
     stats.totalCompleted = await Enrollment.find({course:req.course._id}).exists('completed', true).countDocuments()

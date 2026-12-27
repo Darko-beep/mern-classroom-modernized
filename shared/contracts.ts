@@ -6,22 +6,23 @@ const contactPhone = z.string().trim().max(32).refine((value) => (
   (/^[+()\d\s.-]+$/.test(value) && value.replace(/\D/g, '').length >= 7)
 ), 'Enter a valid phone number')
 const profileAbout = z.string().trim().max(500)
+const accountEmail = z.string().trim().email().max(254).transform((email) => email.toLowerCase())
 
 export const signUpSchema = z.object({
   name: z.string().trim().min(1).max(100),
-  email: z.string().trim().email().max(254),
+  email: accountEmail,
   password: z.string().min(6).max(1024),
   phone: contactPhone.optional(),
   about: profileAbout.optional()
 })
 
 export const signInSchema = z.object({
-  email: z.string().trim().email().max(254),
+  email: accountEmail,
   password: z.string().min(1).max(1024)
 })
 
 export const passwordResetRequestSchema = z.object({
-  email: z.string().trim().email().max(254)
+  email: accountEmail
 })
 
 export const passwordResetSchema = z.object({
@@ -31,7 +32,7 @@ export const passwordResetSchema = z.object({
 
 export const profileUpdateSchema = z.object({
   name: z.string().trim().min(1).max(100).optional(),
-  email: z.string().trim().email().max(254).optional(),
+  email: accountEmail.optional(),
   password: z.string().min(6).max(1024).optional(),
   phone: contactPhone.optional(),
   about: profileAbout.optional()
@@ -44,7 +45,18 @@ export const educatorRoleSchema = z.object({
 export const lessonSchema = z.object({
   title: z.string().trim().min(1).max(200),
   content: z.string().max(10000).optional(),
-  resource_url: z.string().max(2048).optional(),
+  resource_url: z.string().trim().max(2048).optional().refine((value) => {
+    if (!value) return true
+    if (value.startsWith('/api/media/')) {
+      return /^\/api\/media\/[a-f\d]{24}$/i.test(value)
+    }
+    try {
+      const url = new URL(value)
+      return ['http:', 'https:'].includes(url.protocol)
+    } catch {
+      return false
+    }
+  }, 'Resource links must be HTTP(S) or a managed media URL'),
   resource_type: z.enum(['link', 'video', 'document']).optional()
 })
 
@@ -117,6 +129,15 @@ export const assignmentGradeSchema = z.object({
   feedback: z.string().trim().max(5000).optional()
 })
 
+export const activityUpdateSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  kind: z.enum(['quiz', 'exam', 'assignment']).optional(),
+  instructions: z.string().trim().max(10000).optional(),
+  dueAt: z.string().datetime().optional().nullable(),
+  resources: z.array(activityResourceSchema).max(20).optional(),
+  questions: z.array(activityQuestionSchema).max(50).optional()
+}).refine((activity) => Object.keys(activity).length > 0, 'At least one activity field is required')
+
 const courseFields = {
   name: z.string().trim().min(1).max(200),
   category: z.string().trim().min(1).max(100),
@@ -146,7 +167,8 @@ export const liveClassCreateSchema = z.object({
 })
 
 export const liveClassAttendanceEventSchema = z.object({
-  event: z.enum(['joined', 'heartbeat', 'left'])
+  event: z.enum(['joined', 'heartbeat', 'left']),
+  attendanceToken: z.string().min(32).max(4096).optional()
 })
 
 export type SignUpInput = z.infer<typeof signUpSchema>

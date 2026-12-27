@@ -8,6 +8,7 @@ vi.mock('../models/activity.model', () => ({
   ActivitySubmission: {
     findOne: vi.fn(),
     findOneAndUpdate: vi.fn(),
+    create: vi.fn(),
     find: vi.fn()
   }
 }))
@@ -29,7 +30,7 @@ describe('activity submissions', () => {
   it('automatically scores quiz answers without returning the correct answer', async () => {
     const questionId = '507f1f77bcf86cd799439011'
     ActivitySubmission.findOne.mockResolvedValue(null)
-    ActivitySubmission.findOneAndUpdate.mockResolvedValue({
+    ActivitySubmission.create.mockResolvedValue({
       _id: 'submission-id',
       answers: [{ questionId, answer: 'Correct' }],
       score: 100,
@@ -52,9 +53,44 @@ describe('activity submissions', () => {
 
     await activityCtrl.submit(req, res, vi.fn())
 
-    expect(ActivitySubmission.findOneAndUpdate.mock.calls[0][1].$set.score).toBe(100)
+    expect(ActivitySubmission.create.mock.calls[0][0].score).toBe(100)
+    expect(ActivitySubmission.create.mock.calls[0][0].gradedAt).toBeInstanceOf(Date)
     expect(res.json.mock.calls[0][0]).not.toHaveProperty('correctAnswer')
     expect(res.json.mock.calls[0][0].score).toBe(100)
+  })
+
+  it('rejects repeated quiz submissions regardless of the previous score', async () => {
+    ActivitySubmission.findOne.mockResolvedValue({ score: 50 })
+    const res = responseMock()
+    await activityCtrl.submit({
+      activity: {
+        _id: 'activity-id',
+        kind: 'quiz',
+        course: { _id: 'course-id', instructor: { _id: 'teacher-id' } }
+      },
+      auth: { _id: 'student-id' },
+      body: { answers: [] }
+    }, res, vi.fn())
+    expect(res.status).toHaveBeenCalledWith(409)
+    expect(ActivitySubmission.create).not.toHaveBeenCalled()
+  })
+
+  it('rejects concurrent duplicate assessment submissions', async () => {
+    ActivitySubmission.findOne.mockResolvedValue(null)
+    ActivitySubmission.create.mockRejectedValue({ code: 11000 })
+    const questionId = '507f1f77bcf86cd799439011'
+    const res = responseMock()
+    await activityCtrl.submit({
+      activity: {
+        _id: 'activity-id',
+        kind: 'exam',
+        questions: [{ _id: questionId, correctAnswer: 'Yes' }],
+        course: { _id: 'course-id', instructor: { _id: 'teacher-id' } }
+      },
+      auth: { _id: 'student-id' },
+      body: { answers: [{ questionId, answer: 'Yes' }] }
+    }, res, vi.fn())
+    expect(res.status).toHaveBeenCalledWith(409)
   })
 
   it('prevents teachers from submitting to their own course activities', async () => {

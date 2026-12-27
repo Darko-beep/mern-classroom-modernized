@@ -15,7 +15,7 @@ router.route('/api/enrollment/new/:courseId')
   .post(authCtrl.requireSignin, requireRole('student'), enrollmentCtrl.canEnroll, enrollmentCtrl.findEnrollment, enrollmentCtrl.create)
 
 router.route('/api/enrollment/stats/:courseId')
-  .get(enrollmentCtrl.enrollmentStats)
+  .get(authCtrl.optionalSignin, enrollmentCtrl.enrollmentStats)
 
 router.route('/api/enrollment/complete/:enrollmentId')
   .put(authCtrl.requireSignin, requireRole('student'), enrollmentCtrl.isStudent, validate(enrollmentCompleteSchema), enrollmentCtrl.complete)

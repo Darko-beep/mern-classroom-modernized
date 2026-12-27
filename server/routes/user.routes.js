@@ -4,11 +4,12 @@ import authCtrl from '../controllers/auth.controller'
 import authLimiter from '../middleware/auth-limiter'
 import { validate } from '../middleware/validate'
 import { profileUpdateSchema, signUpSchema } from '../../shared/contracts'
+import requireAdmin from '../middleware/require-admin'
 
 const router = express.Router()
 
 router.route('/api/users')
-  .get(userCtrl.list)
+  .get(authCtrl.requireSignin, requireAdmin, userCtrl.list)
   .post(authLimiter, validate(signUpSchema), userCtrl.create)
 
 router.route('/api/users/:userId')

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../models/enrollment.model', () => ({
-  default: { updateOne: vi.fn() }
+  default: { updateOne: vi.fn(), findById: vi.fn() }
 }))
 
 import Enrollment from '../models/enrollment.model'
@@ -51,9 +51,10 @@ describe('course and enrollment authorization', () => {
     const req = {
       enrollment: {
         _id: 'enrollment-1',
+        course: { lessons: [{ _id: 'lesson-1' }, { _id: 'lesson-2' }] },
         lessonStatus: [
-          { _id: 'lesson-status-1', complete: true },
-          { _id: 'lesson-status-2', complete: false }
+          { _id: 'lesson-status-1', lesson: 'lesson-1', complete: true },
+          { _id: 'lesson-status-2', lesson: 'lesson-2', complete: false }
         ]
       },
       body: {
@@ -76,5 +77,73 @@ describe('course and enrollment authorization', () => {
       }
     )
     expect(res.json).toHaveBeenCalledWith({ matchedCount: 1 })
+  })
+
+  it('orders progress by lesson identity after lessons are reordered', async () => {
+    const statuses = [
+      { _id: 'status-a', lesson: 'lesson-a', complete: true },
+      { _id: 'status-b', lesson: 'lesson-b', complete: false }
+    ]
+    const enrollment = {
+      course: { lessons: [{ _id: 'lesson-b' }, { _id: 'lesson-a' }] },
+      lessonStatus: statuses,
+      toObject() { return { course: this.course, lessonStatus: this.lessonStatus } }
+    }
+    const res = responseMock()
+    await enrollmentCtrl.read({ enrollment }, res)
+    expect(res.json.mock.calls[0][0].lessonStatus).toEqual([statuses[1], statuses[0]])
+  })
+
+  it('creates progress for newly added lessons without duplicating concurrent additions', async () => {
+    Enrollment.updateOne.mockResolvedValue({ matchedCount: 1 })
+    Enrollment.findById.mockReturnValue({
+      select: vi.fn().mockResolvedValue({
+        lessonStatus: [
+          { _id: 'status-a', lesson: 'lesson-a', complete: true },
+          { _id: 'status-b', lesson: 'lesson-b', complete: false }
+        ]
+      })
+    })
+    const enrollment = {
+      _id: 'enrollment-1',
+      course: { lessons: [{ _id: 'lesson-a' }, { _id: 'lesson-b' }] },
+      lessonStatus: [{ _id: 'status-a', lesson: 'lesson-a', complete: true }],
+      toObject() { return { course: this.course, lessonStatus: this.lessonStatus } }
+    }
+    const res = responseMock()
+    await enrollmentCtrl.read({ enrollment }, res)
+    expect(Enrollment.updateOne).toHaveBeenCalledWith(
+      { _id: 'enrollment-1', 'lessonStatus.lesson': { $ne: 'lesson-b' } },
+      { $push: { lessonStatus: { lesson: 'lesson-b', complete: false } } }
+    )
+    expect(res.json.mock.calls[0][0].lessonStatus).toHaveLength(2)
+  })
+
+  it('does not count progress for deleted lessons when completing a course', async () => {
+    Enrollment.updateOne.mockResolvedValue({ matchedCount: 1 })
+    const res = responseMock()
+    await enrollmentCtrl.complete({
+      enrollment: {
+        _id: 'enrollment-1',
+        course: { lessons: [{ _id: 'lesson-1' }] },
+        lessonStatus: [
+          { _id: 'status-1', lesson: 'lesson-1', complete: false },
+          { _id: 'status-deleted', lesson: 'deleted', complete: false }
+        ]
+      },
+      body: { lessonStatusId: 'status-1', complete: true }
+    }, res)
+    expect(Enrollment.updateOne.mock.calls[0][1].$set.completed).toEqual(expect.any(Number))
+  })
+
+  it('deletes an enrollment using the current Mongoose document API', async () => {
+    const deletedEnrollment = { acknowledged: true, deletedCount: 1 }
+    const deleteOne = vi.fn().mockResolvedValue(deletedEnrollment)
+    const res = responseMock()
+
+    await enrollmentCtrl.remove({ enrollment: { deleteOne } }, res)
+
+    expect(deleteOne).toHaveBeenCalledOnce()
+    expect(res.json).toHaveBeenCalledWith(deletedEnrollment)
   })
 })

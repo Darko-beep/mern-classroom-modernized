@@ -46,6 +46,11 @@ const UserSchema = new mongoose.Schema({
   },
 })
 
+UserSchema.index(
+  { email: 1 },
+  { unique: true, collation: { locale: 'en', strength: 2 }, name: 'email_case_insensitive_unique' }
+)
+
 UserSchema.methods.authenticate = function(plainText) {
   return verifyPassword(plainText, this.hashed_password, this.salt)
 }

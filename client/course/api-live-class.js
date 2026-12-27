@@ -23,16 +23,30 @@ export const getLiveClassJoinToken = async (liveClassId) => readJson(await apiFe
   `/api/live-classes/${liveClassId}/join`
 ))
 
-export const reportLiveClassAttendance = async (liveClassId, event) => readJson(await apiFetch(
+export const reportLiveClassAttendance = async (liveClassId, event, attendanceToken) => readJson(await apiFetch(
   `/api/live-classes/${liveClassId}/attendance`,
   {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event })
+    body: JSON.stringify({ event, attendanceToken })
   }
 ))
 
 export const listLiveClassAttendance = async (liveClassId, signal) => readJson(await apiFetch(
   `/api/live-classes/${liveClassId}/attendance`,
   { signal }
+))
+
+export const updateLiveClass = async (liveClassId, liveClass) => readJson(await apiFetch(
+  `/api/live-classes/${liveClassId}`,
+  {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(liveClass)
+  }
+))
+
+export const deleteLiveClass = async (liveClassId) => readJson(await apiFetch(
+  `/api/live-classes/${liveClassId}`,
+  { method: 'DELETE' }
 ))

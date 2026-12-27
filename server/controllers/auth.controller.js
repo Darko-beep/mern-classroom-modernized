@@ -9,7 +9,8 @@ import { sendPasswordResetEmail } from '../services/password-reset-mailer'
 
 const signin = async (req, res) => {
   try {
-    const user = await User.findOne({ email: req.body.email })
+    const email = req.body.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const user = await User.findOne({ email: { $regex: `^${email}$`, $options: 'i' } })
     if (!user)
       return res.status(401).json({ error: 'Email and password do not match.' })
 
@@ -30,7 +31,7 @@ const signin = async (req, res) => {
     const token = jwt.sign({
       _id: user._id,
       authVersion: user.authVersion || 0
-    }, config.jwtSecret, { algorithm: 'HS256' })
+    }, config.jwtSecret, { algorithm: 'HS256', expiresIn: '1d' })
     const csrfToken = crypto.randomBytes(32).toString('hex')
 
     res.cookie('t', token, {

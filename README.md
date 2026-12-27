@@ -4,14 +4,14 @@ A classroom application for educators to create, edit, and publish courses with 
 
 ## Requirements
 
-- Node.js 18 or newer (Node.js 20 is recommended)
+- Node.js 20.19 or newer
 - Yarn 1.22
 - MongoDB 6 or newer, or Docker Compose
 
 ## Local development
 
 1. Install dependencies with `yarn install`.
-2. Copy `.env.example` to `.env` and set `JWT_SECRET` to a unique random value.
+2. Copy `.env.example` to `.env` and replace `JWT_SECRET` with a unique random value of at least 32 characters.
 3. Start MongoDB locally, then run `yarn dev`.
 4. Open <http://localhost:5173>. The Vite development server proxies API and authentication requests to Express on port 3000.
 
@@ -19,7 +19,7 @@ A classroom application for educators to create, edit, and publish courses with 
 
 ## Docker Compose
 
-Run `docker compose up --build` to start the application, MongoDB, and the self-hosted Jitsi Meet services. The client is available on port 5173, the API on port 3000, and Jitsi on HTTPS port 8000. Open <https://localhost:8000> once and accept the Jitsi-generated self-signed certificate for local development; the embedded Jitsi IFrame API requires HTTPS. MongoDB, uploaded lesson videos, and Jitsi configuration persist in named Docker volumes. Local Compose defaults (including Jitsi service passwords and JWT secrets) are for development only; replace them before exposing the stack to other users and configure a trusted HTTPS certificate.
+Run `docker compose up --build` to start the application, MongoDB, and the self-hosted Jitsi Meet services. First copy `.env.example` to `.env` and replace `JWT_SECRET` with a unique random value of at least 32 characters; Compose intentionally refuses to start without it. The client is available on port 5173, the API on port 3000, and Jitsi on HTTPS port 8000. Open <https://localhost:8000> once and accept the Jitsi-generated self-signed certificate for local development; the embedded Jitsi IFrame API requires HTTPS. MongoDB, uploaded lesson videos, and Jitsi configuration persist in named Docker volumes. Local Jitsi service-password defaults are for development only; replace them before exposing the stack to other users and configure a trusted HTTPS certificate.
 
 ## Build and tests
 
@@ -27,9 +27,11 @@ Run `docker compose up --build` to start the application, MongoDB, and the self-
 - `yarn test` runs Vitest, React Testing Library, and Supertest checks.
 - `yarn test:watch` runs Vitest in watch mode.
 - `yarn typecheck` checks the strict TypeScript shared contracts.
-- `yarn start` starts the production server after `yarn build`; set `NODE_ENV=production`, `MONGODB_URI`, and `JWT_SECRET`.
+- `yarn start` starts the production server after `yarn build`; set `NODE_ENV=production`, `MONGODB_URI`, and a unique `JWT_SECRET` of at least 32 characters.
 
-The Express production server serves the built SPA and API from one origin. Production startup fails if `JWT_SECRET` is missing.
+The Express production server serves the built SPA and API from one origin. Startup fails in every environment if `JWT_SECRET` is missing or shorter than 32 characters.
+
+The server creates unique indexes on enrollment course/student pairs and case-insensitive email addresses at startup. Existing duplicate enrollments or email addresses that differ only by case must be reviewed and reconciled before upgrading; index creation fails and the server will not start until duplicates are resolved. Back up the database first and preserve students' progress when reconciling records.
 
 ## Admin study oversight and teacher roles
 
@@ -60,6 +62,8 @@ For a real deployment, set strong unique values for `JITSI_JWT_SECRET`, `JICOFO_
 ## Authentication and password migration
 
 The browser uses a signed JWT in a `Secure` (in production), `SameSite=Strict`, HttpOnly cookie as its primary API credential. Mutating cookie-authenticated requests require a matching CSRF cookie and request header. The client keeps only the user profile and CSRF token in `sessionStorage`; the server still accepts bearer JWTs as a temporary compatibility path for older clients, but new sign-ins do not return tokens. Sign out is a CSRF-protected POST and clears both cookies. Existing SHA-1 password hashes are verified on successful sign-in and transparently replaced with bcrypt hashes; new and changed passwords use bcrypt.
+
+Sign-in and signup use a shared per-network request limit and a separate limit for repeated failures against the same email address, so a classroom sharing one connection can sign in. Limits use in-memory storage per server process; multi-instance deployments need a shared rate-limit store and an explicitly configured trusted proxy.
 
 People who forget a password can choose **Forgot your password?** on any sign-in page. Reset links expire after 30 minutes, are stored as hashes, can only be used once, and resetting a password signs out existing sessions. Responses do not reveal whether an email address has an account; requests are rate-limited and each account can receive at most one link per minute. In local development, the link is printed to the server terminal. For production, configure `APP_BASE_URL` to the public HTTPS app origin and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `MAIL_FROM`, and (when required by the provider) `SMTP_USER` and `SMTP_PASS`. Password recovery stays unavailable in production until valid email settings are present. Keep SMTP credentials in deployment secrets, not source control.
 

@@ -7,7 +7,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
-      JWT_SECRET: ${JWT_SECRET:-development-only-change-me}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       ADMIN_USER_ID: ${ADMIN_USER_ID:-}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:5173}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -19,6 +19,7 @@ services:
       MONGODB_URI: mongodb://mongo:27017/mernproject
       MEDIA_STORAGE_DIR: /app/data/media
       MAX_VIDEO_UPLOAD_BYTES: ${MAX_VIDEO_UPLOAD_BYTES:-262144000}
+      MAX_COURSE_IMAGE_BYTES: ${MAX_COURSE_IMAGE_BYTES:-2097152}
       JITSI_BASE_URL: ${JITSI_BASE_URL:-https://localhost:8000}
       JITSI_DOMAIN: ${JITSI_DOMAIN:-meet.jitsi}
       JITSI_JWT_APP_ID: ${JITSI_JWT_APP_ID:-mern-classroom}
@@ -38,8 +39,6 @@ services:
 
   mongo:
     image: mongo:7
-    ports:
-      - "27017:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:

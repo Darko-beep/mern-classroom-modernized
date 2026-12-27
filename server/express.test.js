@@ -61,6 +61,21 @@ describe('Express application', () => {
     expect(role.status).toBe(401)
   })
 
+  it('requires admin authorization before listing account names and emails', async () => {
+    const response = await request(app).get('/api/users')
+    expect(response.status).toBe(401)
+  })
+
+  it('does not publish compiled server or configuration files as static content', async () => {
+    const serverFile = await request(app).get('/server/server.js')
+    const configFile = await request(app).get('/config/config.js')
+    expect(serverFile.status).toBe(200)
+    expect(serverFile.headers['content-type']).toMatch(/html/)
+    expect(serverFile.text).not.toContain('mongoose.connect')
+    expect(configFile.status).toBe(200)
+    expect(configFile.headers['content-type']).toMatch(/html/)
+  })
+
   it('requires a matching CSRF token for cookie-authenticated API writes', async () => {
     const rejected = await request(app)
       .post('/api/unmapped')

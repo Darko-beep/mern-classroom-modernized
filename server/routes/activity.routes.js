@@ -6,7 +6,8 @@ import { validate } from '../middleware/validate'
 import {
   activityCreateSchema,
   activitySubmissionSchema,
-  assignmentGradeSchema
+  assignmentGradeSchema,
+  activityUpdateSchema
 } from '../../shared/contracts'
 import { requireRole } from '../middleware/require-role'
 
@@ -62,6 +63,25 @@ router.put(
   activityCtrl.getSubmission,
   validate(assignmentGradeSchema),
   activityCtrl.gradeSubmission
+)
+
+router.put(
+  '/api/activities/:activityId',
+  authCtrl.requireSignin,
+  requireRole('teacher'),
+  activityCtrl.loadActivity,
+  activityCtrl.getSubmission,
+  validate(activityUpdateSchema),
+  activityCtrl.update
+)
+
+router.delete(
+  '/api/activities/:activityId',
+  authCtrl.requireSignin,
+  requireRole('teacher'),
+  activityCtrl.loadActivity,
+  activityCtrl.getSubmission,
+  activityCtrl.remove
 )
 
 export default router

@@ -170,17 +170,13 @@ export default function Enrollment ({match}) {
   }
   const markComplete = () => {
       if(!enrollment.lessonStatus[values.drawer].complete){
-        const lessonStatus = enrollment.lessonStatus
-        lessonStatus[values.drawer].complete = true
-        let count = totalCompleted(lessonStatus)
+        const lessonStatus = enrollment.lessonStatus.map((status, index) => (
+          index === values.drawer ? { ...status, complete: true } : status
+        ))
 
         let updatedData = {}
         updatedData.lessonStatusId = lessonStatus[values.drawer]._id
         updatedData.complete = true
-
-        if(count == lessonStatus.length){
-            updatedData.courseCompleted = Date.now()
-        }
 
       complete({
         enrollmentId: match.params.enrollmentId
@@ -190,6 +186,7 @@ export default function Enrollment ({match}) {
         if (data && data.error) {
           setValues({...values, error: data.error})
         } else {
+          totalCompleted(lessonStatus)
           setEnrollment({...enrollment, lessonStatus: lessonStatus})
         }
       })
@@ -253,7 +250,7 @@ export default function Enrollment ({match}) {
                       </div>
                     }
                   action={
-                    totalComplete == enrollment.lessonStatus.length &&
+                    enrollment.lessonStatus.length > 0 && totalComplete == enrollment.lessonStatus.length &&
                 (<span className={classes.action}>
                   <Button variant="contained" color="secondary">
                     <CheckCircle /> &nbsp; Completed
